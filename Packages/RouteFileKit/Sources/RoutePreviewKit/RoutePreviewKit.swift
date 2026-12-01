@@ -271,8 +271,10 @@ public enum RoutePreviewGeometry {
 public enum RoutePreviewSummaries {
     public static func summary(for tracks: [RouteTrack]) -> RoutePreviewSummary {
         let points = tracks.flatMap(\.points)
-        let distance = tracks.reduce(0) { partial, track in
-            partial + zip(track.points, track.points.dropFirst()).reduce(0) { $0 + distance($1.0, $1.1) }
+        let distance = tracks.reduce(0.0) { partial, track in
+            partial + zip(track.points, track.points.dropFirst()).reduce(0.0) {
+                $0 + Self.distance($1.0, $1.1)
+            }
         }
         let originalTracks = tracks.filter(\.hasOriginalTimestamps)
         let dates = originalTracks.flatMap { $0.points.map(\.timestamp) }.sorted()

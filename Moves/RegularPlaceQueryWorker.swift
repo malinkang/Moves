@@ -441,52 +441,68 @@ actor RegularPlaceQueryWorker {
         let newMaxLongitude = min(180, newRawMaxLongitude)
         let currentID = location.id
         let oldID = replacedID ?? location.id
-        var cursor: (arrivalDate: Date, id: UUID)?
         var totalMutationCount = 0
-        while true {
-            try Task.checkCancellation()
-            let cursorDate = cursor?.arrivalDate ?? .distantPast
-            let cursorID = cursor?.id ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
-            let hasCursor = cursor != nil
-            let predicate: Predicate<VisitPlace>
-            if oldCrossesDateline && newCrossesDateline {
-                predicate = #Predicate<VisitPlace> {
-                    ($0.regularPlaceID == currentID || $0.regularPlaceID == oldID
-                        || ($0.latitude >= oldMinLatitude && $0.latitude <= oldMaxLatitude)
-                        || ($0.latitude >= newMinLatitude && $0.latitude <= newMaxLatitude))
-                        && (!hasCursor || $0.arrivalDate > cursorDate || ($0.arrivalDate == cursorDate && $0.id > cursorID))
+        // Collect stable IDs before mutating any rows. Reconciliation can move a
+        // visit out of the spatial candidate set, so paging and mutating the same
+        // live query would otherwise skip rows as the result set shrinks.
+        var candidateIDs: [UUID] = []
+        var candidateIDSet = Set<UUID>()
+
+        func appendCandidateIDs(for predicate: Predicate<VisitPlace>) throws {
+            var candidateOffset = 0
+            while true {
+                try Task.checkCancellation()
+                var descriptor = FetchDescriptor<VisitPlace>(
+                    predicate: predicate,
+                    sortBy: [SortDescriptor(\.arrivalDate), SortDescriptor(\.id)]
+                )
+                descriptor.fetchOffset = candidateOffset
+                descriptor.fetchLimit = pageSize
+                let candidates = try modelContext.fetch(descriptor)
+                guard !candidates.isEmpty else { break }
+                for candidate in candidates where candidateIDSet.insert(candidate.id).inserted {
+                    candidateIDs.append(candidate.id)
                 }
-            } else if oldCrossesDateline {
-                predicate = #Predicate<VisitPlace> {
-                    ($0.regularPlaceID == currentID || $0.regularPlaceID == oldID
-                        || ($0.latitude >= oldMinLatitude && $0.latitude <= oldMaxLatitude)
-                        || ($0.latitude >= newMinLatitude && $0.latitude <= newMaxLatitude
-                            && $0.longitude >= newMinLongitude && $0.longitude <= newMaxLongitude))
-                        && (!hasCursor || $0.arrivalDate > cursorDate || ($0.arrivalDate == cursorDate && $0.id > cursorID))
-                }
-            } else if newCrossesDateline {
-                predicate = #Predicate<VisitPlace> {
-                    ($0.regularPlaceID == currentID || $0.regularPlaceID == oldID
-                        || ($0.latitude >= oldMinLatitude && $0.latitude <= oldMaxLatitude
-                            && $0.longitude >= oldMinLongitude && $0.longitude <= oldMaxLongitude)
-                        || ($0.latitude >= newMinLatitude && $0.latitude <= newMaxLatitude))
-                        && (!hasCursor || $0.arrivalDate > cursorDate || ($0.arrivalDate == cursorDate && $0.id > cursorID))
-                }
-            } else {
-                predicate = #Predicate<VisitPlace> {
-                    ($0.regularPlaceID == currentID || $0.regularPlaceID == oldID
-                        || ($0.latitude >= oldMinLatitude && $0.latitude <= oldMaxLatitude
-                            && $0.longitude >= oldMinLongitude && $0.longitude <= oldMaxLongitude)
-                        || ($0.latitude >= newMinLatitude && $0.latitude <= newMaxLatitude
-                            && $0.longitude >= newMinLongitude && $0.longitude <= newMaxLongitude))
-                        && (!hasCursor || $0.arrivalDate > cursorDate || ($0.arrivalDate == cursorDate && $0.id > cursorID))
-                }
+                candidateOffset += candidates.count
+                if candidates.count < pageSize { break }
             }
-            var descriptor = FetchDescriptor<VisitPlace>(predicate: predicate,
-                sortBy: [SortDescriptor(\.arrivalDate), SortDescriptor(\.id)])
-            descriptor.fetchLimit = pageSize
-            let batch = try modelContext.fetch(descriptor)
-            guard !batch.isEmpty else { break }
+        }
+
+        try appendCandidateIDs(for: #Predicate<VisitPlace> {
+            $0.regularPlaceID == currentID || $0.regularPlaceID == oldID
+        })
+
+        if oldCrossesDateline {
+            try appendCandidateIDs(for: #Predicate<VisitPlace> {
+                $0.latitude >= oldMinLatitude && $0.latitude <= oldMaxLatitude
+            })
+        } else {
+            try appendCandidateIDs(for: #Predicate<VisitPlace> {
+                $0.latitude >= oldMinLatitude && $0.latitude <= oldMaxLatitude
+                    && $0.longitude >= oldMinLongitude && $0.longitude <= oldMaxLongitude
+            })
+        }
+
+        if newCrossesDateline {
+            try appendCandidateIDs(for: #Predicate<VisitPlace> {
+                $0.latitude >= newMinLatitude && $0.latitude <= newMaxLatitude
+            })
+        } else {
+            try appendCandidateIDs(for: #Predicate<VisitPlace> {
+                $0.latitude >= newMinLatitude && $0.latitude <= newMaxLatitude
+                    && $0.longitude >= newMinLongitude && $0.longitude <= newMaxLongitude
+            })
+        }
+
+        for chunkStart in stride(from: 0, to: candidateIDs.count, by: pageSize) {
+            try Task.checkCancellation()
+            let chunkEnd = min(chunkStart + pageSize, candidateIDs.count)
+            let ids = Array(candidateIDs[chunkStart..<chunkEnd])
+            let batchPredicate = #Predicate<VisitPlace> { ids.contains($0.id) }
+            let batch = try modelContext.fetch(FetchDescriptor<VisitPlace>(
+                predicate: batchPredicate,
+                sortBy: [SortDescriptor(\.arrivalDate), SortDescriptor(\.id)]
+            ))
             var batchChangedCount = 0
             var batchChangedDayKeys = Set<String>()
             do {
@@ -529,8 +545,6 @@ actor RegularPlaceQueryWorker {
             }
             committedBatchCount += 1
             if committedBatchCount == cancelAfterCommittedBatchesForTesting { throw CancellationError() }
-            if let last = batch.last { cursor = (last.arrivalDate, last.id) }
-            if batch.count < pageSize { break }
         }
         return changedCount
     }
@@ -538,7 +552,8 @@ actor RegularPlaceQueryWorker {
     func remove(locationID: UUID, definitions: [RegularPlaceDefinitionDTO], batchSize requestedBatchSize: Int = 300,
                 cancelAfterMutationsForTesting: Int? = nil,
                 cancelAfterCommittedBatchesForTesting: Int? = nil) throws -> Int {
-        for definition in definitions {
+        let replacementDefinitions = definitions.filter { $0.id != locationID }
+        for definition in replacementDefinitions {
             try Self.validate(latitude: definition.latitude, longitude: definition.longitude, radiusMeters: definition.radiusMeters)
         }
         let pageSize = min(max(requestedBatchSize, 1), 1_000)
@@ -571,7 +586,7 @@ actor RegularPlaceQueryWorker {
                     if visit.userLabel?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false,
                        let match = RegularPlaceMatcher.match(coordinate: visit.coordinate,
                                                              accuracy: visit.horizontalAccuracy,
-                                                             among: definitions) {
+                                                             among: replacementDefinitions) {
                         visit.regularPlaceID = match.id
                         visit.regularPlaceName = match.name
                     }

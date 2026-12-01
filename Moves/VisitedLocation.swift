@@ -1493,7 +1493,7 @@ enum ImportedRoutePayloadCodec {
     private static let currentVersion = 1
 
     static func encode(_ locations: [CLLocation]) -> Data? {
-        var encoder = PropertyListEncoder()
+        let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
         return try? encoder.encode(Envelope(version: currentVersion, points: locations.map(ImportedRoutePayloadPoint.init)))
     }

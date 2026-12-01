@@ -322,7 +322,7 @@ final class RegularPlaceQueryWorkerTests: XCTestCase {
     }
 
     @MainActor
-    func testReconcileUsesBoundedKeysetPagesWhenOldAssignmentsLeaveTheCandidateSet() async throws {
+    func testReconcileCollectsCandidatesBeforeMutationWhenOldAssignmentsLeaveCandidateSet() async throws {
         let container = try makeContainer()
         let context = container.mainContext
         let location = KnownLocation(name: "Home", latitude: 53.55, longitude: 9.99, radiusMeters: 300)
