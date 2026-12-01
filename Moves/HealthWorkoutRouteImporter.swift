@@ -174,8 +174,8 @@ final class HealthWorkoutRouteImporter: ObservableObject {
                 ShareMapAggregateDirtyPeriods.mark(report.dirtyAggregatePeriodKeys)
                 await ShareMapAggregateBuilder.refreshDirty(in: modelContainer)
             }
-            if report.workoutCount == 0 {
-                updateProgressText("No supported workouts found.")
+            if report.routeCount == 0 {
+                updateProgressText(String(localized: "No Apple Health workout routes found."))
             }
         } catch is CancellationError {
             lastErrorMessage = String(localized: "Import paused. Progress was saved and the next import will resume from the last checked workout.")
@@ -376,8 +376,11 @@ private actor HealthWorkoutRouteImportWorker {
                     return
                 }
 
+                // A workout type does not determine whether it has a GPS route.
+                // HealthKit can attach routes to activities outside the small set
+                // that Moves maps to a named transport mode. Keep those workouts
+                // and import their routes as `.unknown` instead of dropping them.
                 let workouts = (samples as? [HKWorkout] ?? [])
-                    .filter { Self.supportedWorkoutActivityTypes.contains($0.workoutActivityType) }
                     .sorted(by: { $0.startDate > $1.startDate })
                 continuation.resume(returning: workouts)
             }
@@ -498,14 +501,6 @@ private actor HealthWorkoutRouteImportWorker {
         }
     }
 
-    private static let supportedWorkoutActivityTypes: Set<HKWorkoutActivityType> = [
-        .running,
-        .cycling,
-        .handCycling,
-        .walking,
-        .hiking,
-        .swimming
-    ]
 }
 
 extension HealthWorkoutRouteImporter {

@@ -16773,6 +16773,16 @@
           }
         }
       }
+    },
+    "No Apple Health workout routes found." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有找到 Apple 健康路线。"
+          }
+        }
+      }
     }
   },
   "version" : "1.2"
