@@ -471,14 +471,14 @@ private enum MovesShareDesign: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .overview: return "Overview"
-        case .places: return "Top Places"
-        case .placeMap: return "Places Map"
-        case .activeDays: return "Active Days"
-        case .transport: return "Transport Mix"
-        case .tracks: return "All Tracks"
-        case .heatMap: return "Heat Map"
-        case .calendar: return "Calendar"
+        case .overview: return String(localized: "Overview")
+        case .places: return String(localized: "Top Places")
+        case .placeMap: return String(localized: "Places Map")
+        case .activeDays: return String(localized: "Active Days")
+        case .transport: return String(localized: "Transport Mix")
+        case .tracks: return String(localized: "All Tracks")
+        case .heatMap: return String(localized: "Heat Map")
+        case .calendar: return String(localized: "Calendar")
         }
     }
 }
@@ -494,11 +494,11 @@ private enum MovesShareMapStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .standard: return "Map"
-        case .muted: return "Muted"
-        case .satellite: return "Satellite"
-        case .hybrid: return "Hybrid"
-        case .dark: return "Dark"
+        case .standard: return String(localized: "Map")
+        case .muted: return String(localized: "Muted")
+        case .satellite: return String(localized: "Satellite")
+        case .hybrid: return String(localized: "Hybrid")
+        case .dark: return String(localized: "Dark")
         }
     }
 
@@ -537,11 +537,11 @@ private enum MovesShareBackground: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .moves: return "Moves"
-        case .sunrise: return "Sunrise"
-        case .midnight: return "Midnight"
-        case .rainbow: return "Rainbow"
-        case .light: return "Light"
+        case .moves: return String(localized: "Moves")
+        case .sunrise: return String(localized: "Sunrise")
+        case .midnight: return String(localized: "Midnight")
+        case .rainbow: return String(localized: "Rainbow")
+        case .light: return String(localized: "Light")
         }
     }
 
@@ -557,9 +557,9 @@ private enum MovesShareAspect: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .portrait: return "Portrait"
-        case .square: return "Square"
-        case .landscape: return "Landscape"
+        case .portrait: return String(localized: "Portrait")
+        case .square: return String(localized: "Square")
+        case .landscape: return String(localized: "Landscape")
         }
     }
 

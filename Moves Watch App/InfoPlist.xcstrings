@@ -1,0 +1,40 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves records GPS points directly on Apple Watch so your day can be tracked without the phone nearby."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves 在 Apple Watch 上直接记录 GPS 点，iPhone 不在身边时也能记录行程。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves records GPS points directly on Apple Watch so your day can be tracked without the phone nearby."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves 在 Apple Watch 上直接记录 GPS 点，iPhone 不在身边时也能记录行程。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

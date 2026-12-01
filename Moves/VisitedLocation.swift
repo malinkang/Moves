@@ -144,6 +144,11 @@ enum TransportMode: String, Codable, CaseIterable, Identifiable, Hashable, Senda
     var id: String { rawValue }
 
     var title: String {
+        String(localized: String.LocalizationValue(exportTitle))
+    }
+
+    // The GPX importer and widget snapshots use these stable English labels.
+    var exportTitle: String {
         switch self {
         case .stationary: return "Stationary"
         case .walking: return "Walking"
@@ -207,17 +212,17 @@ enum VisitPlaceProvenance: String, Codable, CaseIterable, Sendable {
 extension LocationSampleSource {
     var displayName: String {
         switch self {
-        case .visit: "Visit fix"
-        case .significantChange: "Background location fix"
-        case .manualPreciseCapture: "Manual precise fix"
-        case .routeTracking: "Real Route Tracking fix"
-        case .watchRouteTracking: "Watch Route Tracking fix"
-        case .fileRouteImport: "Imported route point"
-        case .watchSignificantChange: "Watch background fix"
-        case .healthWorkoutRoute: "Health workout point"
-        case .launchBackfill: "Launch backfill fix"
-        case .timelineOpen: "Timeline open fix"
-        case .authorizationGrant: "Authorization backfill fix"
+        case .visit: String(localized: "Visit fix")
+        case .significantChange: String(localized: "Background location fix")
+        case .manualPreciseCapture: String(localized: "Manual precise fix")
+        case .routeTracking: String(localized: "Real Route Tracking fix")
+        case .watchRouteTracking: String(localized: "Watch Route Tracking fix")
+        case .fileRouteImport: String(localized: "Imported route point")
+        case .watchSignificantChange: String(localized: "Watch background fix")
+        case .healthWorkoutRoute: String(localized: "Health workout point")
+        case .launchBackfill: String(localized: "Launch backfill fix")
+        case .timelineOpen: String(localized: "Timeline open fix")
+        case .authorizationGrant: String(localized: "Authorization backfill fix")
         }
     }
 
@@ -394,15 +399,15 @@ enum FlightMergeError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .requiresAtLeastTwoMoves:
-            return "Select at least two move fragments."
+            return String(localized: "Select at least two move fragments.")
         case .missingMove(let id):
-            return "Move \(id.uuidString) is no longer available."
+            return String(localized: "Move \(id.uuidString) is no longer available.")
         case .moveHasInvalidInterval(let id):
-            return "Move \(id.uuidString) has an invalid time interval."
+            return String(localized: "Move \(id.uuidString) has an invalid time interval.")
         case .movesBelongToDifferentDevices:
-            return "Flight fragments from different devices cannot be merged."
+            return String(localized: "Flight fragments from different devices cannot be merged.")
         case .planDoesNotMatchCurrentStore:
-            return "The selected flight fragments changed before the merge was committed."
+            return String(localized: "The selected flight fragments changed before the merge was committed.")
         }
     }
 }
@@ -1570,7 +1575,7 @@ enum JourneyReconstructionError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .staleEvidence: "The recorded evidence changed during reconstruction. Please try again."
+        case .staleEvidence: String(localized: "The recorded evidence changed during reconstruction. Please try again.")
         }
     }
 }
@@ -3995,11 +4000,11 @@ final class MultiDevicePresenceManager: ObservableObject {
 
     var promptMessage: String {
         guard !otherDeviceNames.isEmpty else {
-            return "Should this device record location changes for your timeline, or remain read-only and manage the shared timeline?"
+            return String(localized: "Should this device record location changes for your timeline, or remain read-only and manage the shared timeline?")
         }
 
         let names = otherDeviceNames.joined(separator: ", ")
-        return "Moves found \(names) in this iCloud account. Should this device record location changes, or only manage and view the shared timeline?"
+        return String(localized: "Moves found \(names) in this iCloud account. Should this device record location changes, or only manage and view the shared timeline?")
     }
 
     func refreshPresence() {

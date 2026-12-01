@@ -187,7 +187,7 @@ final class WatchLocationTracker: NSObject, ObservableObject {
     @Published private(set) var isTracking = false
     @Published private(set) var sampleCount = 0
     @Published private(set) var lastHorizontalAccuracy: CLLocationAccuracy?
-    @Published private(set) var statusText = "Ready"
+    @Published private(set) var statusText = String(localized: "Ready")
     @Published private(set) var daySummary = WatchDaySummary.placeholder
     @Published private(set) var todayRouteCoordinates: [CLLocationCoordinate2D] = []
 
@@ -221,7 +221,7 @@ final class WatchLocationTracker: NSObject, ObservableObject {
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         manager.distanceFilter = 200
         manager.startUpdatingLocation()
-        statusText = "Lower-power changes"
+        statusText = String(localized: "Lower-power changes")
         refreshDaySummary()
         loadTodayRouteSnapshot()
     }
@@ -247,7 +247,7 @@ final class WatchLocationTracker: NSObject, ObservableObject {
         activeSamples.removeAll()
         sampleCount = 0
         isTracking = true
-        statusText = "High accuracy GPS"
+        statusText = String(localized: "High accuracy GPS")
         manager.desiredAccuracy = kCLLocationAccuracyBestForNavigation
         manager.distanceFilter = 8
         manager.startUpdatingLocation()
@@ -257,7 +257,7 @@ final class WatchLocationTracker: NSObject, ObservableObject {
     private func stopHighAccuracyTracking() {
         manager.stopUpdatingLocation()
         isTracking = false
-        statusText = "Lower-power changes"
+        statusText = String(localized: "Lower-power changes")
         persistActiveRoute(sourceRawValue: "watchRouteTracking")
         activeStartedAt = nil
         activeSamples.removeAll()
@@ -271,7 +271,7 @@ final class WatchLocationTracker: NSObject, ObservableObject {
         case .authorizedAlways, .authorizedWhenInUse:
             break
         case .denied, .restricted:
-            statusText = "Location denied"
+            statusText = String(localized: "Location denied")
         @unknown default:
             break
         }
@@ -323,7 +323,7 @@ final class WatchLocationTracker: NSObject, ObservableObject {
             } catch is CancellationError {
                 // The payload remains in memory and will be retried by the next event.
             } catch {
-                await MainActor.run { self.statusText = "Could not save route" }
+                await MainActor.run { self.statusText = String(localized: "Could not save route") }
             }
         }
     }
@@ -390,7 +390,7 @@ final class WatchLocationTracker: NSObject, ObservableObject {
 extension WatchLocationTracker: CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         Task { @MainActor in
-            self.statusText = manager.authorizationStatus == .denied ? "Location denied" : self.statusText
+            self.statusText = manager.authorizationStatus == .denied ? String(localized: "Location denied") : self.statusText
             self.startFallbackMonitoring()
         }
     }
@@ -406,7 +406,7 @@ extension WatchLocationTracker: CLLocationManagerDelegate {
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         Task { @MainActor in
-            self.statusText = "GPS signal unavailable"
+            self.statusText = String(localized: "GPS signal unavailable")
         }
     }
 }

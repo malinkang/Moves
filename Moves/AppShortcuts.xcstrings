@@ -1,0 +1,131 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Export my timeline with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Export my timeline with ${applicationName}",
+              "Export ${period} from ${applicationName}",
+              "Export my ${applicationName} data"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 导出我的时间线",
+              "从 ${applicationName} 导出 ${period} 的时间线",
+              "导出我的 ${applicationName} 数据"
+            ]
+          }
+        }
+      }
+    },
+    "Start route tracking with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Start route tracking with ${applicationName}",
+              "Start route tracking with ${applicationName} for ${duration}",
+              "Track my real route with ${applicationName}",
+              "Start GPS tracking in ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 开始记录路线",
+              "用 ${applicationName} 记录 ${duration} 的路线",
+              "用 ${applicationName} 记录我走过的路线",
+              "在 ${applicationName} 中开始 GPS 路线记录"
+            ]
+          }
+        }
+      }
+    },
+    "Stop route tracking with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Stop route tracking with ${applicationName}",
+              "Stop GPS tracking in ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 停止记录路线",
+              "在 ${applicationName} 中停止 GPS 路线记录"
+            ]
+          }
+        }
+      }
+    },
+    "Summarize my day with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Summarize my day with ${applicationName}",
+              "Summarize ${period} with ${applicationName}",
+              "Get my ${applicationName} summary",
+              "What did I do in ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 总结我今天的活动",
+              "用 ${applicationName} 总结 ${period} 的活动",
+              "查看我的 ${applicationName} 摘要",
+              "我在 ${applicationName} 中记录了哪些活动"
+            ]
+          }
+        }
+      }
+    },
+    "Toggle route tracking with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Toggle route tracking with ${applicationName}",
+              "Toggle GPS tracking in ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 切换路线记录状态",
+              "在 ${applicationName} 中切换 GPS 路线记录状态"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

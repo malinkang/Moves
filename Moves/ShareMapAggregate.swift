@@ -18,21 +18,21 @@ enum MovesSharePeriod: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .day: return "Days"
-        case .week: return "Weeks"
-        case .month: return "Months"
-        case .year: return "Years"
-        case .forever: return "Forever"
+        case .day: return String(localized: "Days")
+        case .week: return String(localized: "Weeks")
+        case .month: return String(localized: "Months")
+        case .year: return String(localized: "Years")
+        case .forever: return String(localized: "Forever")
         }
     }
 
     var singularTitle: String {
         switch self {
-        case .day: return "Day"
-        case .week: return "Week"
-        case .month: return "Month"
-        case .year: return "Year"
-        case .forever: return "Forever"
+        case .day: return String(localized: "Day")
+        case .week: return String(localized: "Week")
+        case .month: return String(localized: "Month")
+        case .year: return String(localized: "Year")
+        case .forever: return String(localized: "Forever")
         }
     }
 
@@ -125,7 +125,7 @@ enum MovesSharePeriod: String, CaseIterable, Identifiable {
         case .year:
             return date.formatted(.dateTime.year())
         case .forever:
-            return "Forever"
+            return String(localized: "Forever")
         }
     }
 

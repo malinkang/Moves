@@ -70,14 +70,14 @@ enum RouteImportAcquisitionError: LocalizedError, Sendable, Equatable {
     var errorDescription: String? {
         switch self {
         case .sourceUnavailable(let source):
-            return "The selected source is unavailable. Reconnect it or select it again: \(source)"
+            return String(localized: "The selected source is unavailable. Reconnect it or select it again: \(source)")
         case .stagingFileLimitExceeded(let maximum):
-            return "This route import contains more than \(maximum.formatted()) supported files. Select a smaller folder."
+            return String(localized: "This route import contains more than \(maximum.formatted()) supported files. Select a smaller folder.")
         case .stagingByteLimitExceeded(let maximum):
             let formatted = ByteCountFormatter.string(fromByteCount: maximum, countStyle: .file)
-            return "This route import needs more than \(formatted) of temporary space. Select fewer or smaller files."
+            return String(localized: "This route import needs more than \(formatted) of temporary space. Select fewer or smaller files.")
         case .invalidArchive:
-            return "The route archive is invalid or uses an unsupported compression format."
+            return String(localized: "The route archive is invalid or uses an unsupported compression format.")
         }
     }
 }

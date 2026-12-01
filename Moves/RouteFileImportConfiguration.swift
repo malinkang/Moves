@@ -12,9 +12,9 @@ enum RouteFileImportMappingMode: String, CaseIterable, Codable, Identifiable, Ha
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .automatic: "Automatic map mapping"
-        case .dedicatedTransport: "Use dedicated transport mode"
-        case .raw: "Import raw data"
+        case .automatic: String(localized: "Automatic map mapping")
+        case .dedicatedTransport: String(localized: "Use dedicated transport mode")
+        case .raw: String(localized: "Import raw data")
         }
     }
 }
@@ -28,10 +28,10 @@ enum RouteFileExistingDataPolicy: String, CaseIterable, Codable, Identifiable, H
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .keepExistingData: "Keep existing data and prefer imported route"
-        case .skipDate: "Skip dates that already contain data"
-        case .expandAroundExisting: "Expand around existing time ranges"
-        case .overwriteExisting: "Overwrite existing time ranges"
+        case .keepExistingData: String(localized: "Keep existing data and prefer imported route")
+        case .skipDate: String(localized: "Skip dates that already contain data")
+        case .expandAroundExisting: String(localized: "Expand around existing time ranges")
+        case .overwriteExisting: String(localized: "Overwrite existing time ranges")
         }
     }
 }
@@ -43,8 +43,8 @@ enum RouteFileImportFileHandlingMode: String, CaseIterable, Codable, Identifiabl
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .oneAtATime: "Copy and import one file at a time"
-        case .stageAll: "Copy all files before importing"
+        case .oneAtATime: String(localized: "Copy and import one file at a time")
+        case .stageAll: String(localized: "Copy all files before importing")
         }
     }
 }

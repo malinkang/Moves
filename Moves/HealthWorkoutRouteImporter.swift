@@ -26,7 +26,7 @@ private enum HealthWorkoutRouteImportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .backgroundTimeExpired:
-            return "iOS paused the Health import before it could finish. Progress was saved and the next historical import will continue from the last checked workout."
+            return String(localized: "iOS paused the Health import before it could finish. Progress was saved and the next historical import will continue from the last checked workout.")
         }
     }
 }
@@ -133,7 +133,7 @@ final class HealthWorkoutRouteImporter: ObservableObject {
     ) async {
         guard !isImporting else { return }
         guard isAvailable else {
-            lastErrorMessage = "Health data is not available on this device."
+            lastErrorMessage = String(localized: "Health data is not available on this device.")
             return
         }
 
@@ -178,7 +178,7 @@ final class HealthWorkoutRouteImporter: ObservableObject {
                 updateProgressText("No supported workouts found.")
             }
         } catch is CancellationError {
-            lastErrorMessage = "Import paused. Progress was saved and the next import will resume from the last checked workout."
+            lastErrorMessage = String(localized: "Import paused. Progress was saved and the next import will resume from the last checked workout.")
         } catch {
             lastErrorMessage = error.localizedDescription
         }
@@ -244,7 +244,7 @@ private actor HealthWorkoutRouteImportWorker {
         var dirtyAggregatePeriodKeys = Set<String>()
         var importedWorkoutCount = persistedState?.importedWorkoutCount ?? 0
         var cursorEndDate = persistedState?.nextEndDate
-        await progress(persistedState == nil ? "Preparing import..." : "Resuming saved import...")
+        await progress(persistedState == nil ? String(localized: "Preparing import...") : String(localized: "Resuming saved import..."))
 
         while true {
             try await throwIfImportShouldStop()
@@ -287,7 +287,9 @@ private actor HealthWorkoutRouteImportWorker {
                         importedSampleCount: importedSampleCount
                     )
                 }
-                await progress("Checked \(importedWorkoutCount) workout\(importedWorkoutCount == 1 ? "" : "s").")
+                await progress(importedWorkoutCount == 1
+                    ? String(localized: "Checked 1 workout.")
+                    : String(localized: "Checked \(importedWorkoutCount) workouts."))
                 autoreleasepool { }
             }
         }
@@ -627,7 +629,7 @@ final class HealthWorkoutRouteAutoImportManager: ObservableObject {
     func startHistoricalImportIfNeeded() {
         guard historicalImportTask == nil else { return }
         guard HKHealthStore.isHealthDataAvailable() else {
-            lastHistoricalImportErrorMessage = "Health data is not available on this device."
+            lastHistoricalImportErrorMessage = String(localized: "Health data is not available on this device.")
             return
         }
 
@@ -681,7 +683,7 @@ final class HealthWorkoutRouteAutoImportManager: ObservableObject {
         isHistoricalImporting = false
         historicalImportProgressText = ""
         lastHistoricalImportReport = nil
-        lastHistoricalImportErrorMessage = "Import paused. Progress was saved and the next import will resume from the last checked workout."
+        lastHistoricalImportErrorMessage = String(localized: "Import paused. Progress was saved and the next import will resume from the last checked workout.")
         lastAutomaticImportMessage = lastHistoricalImportErrorMessage
     }
 
@@ -693,7 +695,7 @@ final class HealthWorkoutRouteAutoImportManager: ObservableObject {
         }
 
         guard HKHealthStore.isHealthDataAvailable() else {
-            lastAutomaticImportMessage = "Health data is not available on this device."
+            lastAutomaticImportMessage = String(localized: "Health data is not available on this device.")
             stopObserving()
             return
         }

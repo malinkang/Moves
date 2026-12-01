@@ -299,7 +299,7 @@ enum ImportQueueStoreError: LocalizedError, Sendable {
 
     var errorDescription: String? {
         switch self {
-        case .unsupportedVersion(let version): return "Import queue version \(version) is newer than this app supports."
+        case .unsupportedVersion(let version): return String(localized: "Import queue version \(version) is newer than this app supports.")
         }
     }
 }
@@ -379,7 +379,7 @@ final class ImportCoordinator: ObservableObject {
         restorePersistedStateIfNeeded()
         guard !urls.isEmpty else { return false }
         guard let routeFileImporter else {
-            lastErrorMessage = "The route-file importer is unavailable. Close and reopen Moves, then try again."
+            lastErrorMessage = String(localized: "The route-file importer is unavailable. Close and reopen Moves, then try again.")
             return false
         }
         lastErrorMessage = nil

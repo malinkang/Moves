@@ -12,9 +12,9 @@ enum DailyTimelineBackupFormat: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .gpx: "GPX (.gpx)"
-        case .geoJSON: "GeoJSON (.geojson)"
-        case .csv: "CSV (.csv)"
+        case .gpx: String(localized: "GPX (.gpx)")
+        case .geoJSON: String(localized: "GeoJSON (.geojson)")
+        case .csv: String(localized: "CSV (.csv)")
         }
     }
 

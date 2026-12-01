@@ -50,12 +50,12 @@ enum MovesTimelinePeriod: String, AppEnum {
 
     var title: String {
         switch self {
-        case .today: "Today"
-        case .yesterday: "Yesterday"
+        case .today: String(localized: "Today")
+        case .yesterday: String(localized: "Yesterday")
         case .lastSevenDays:
             String(localized: "The last \(DurationFormatter.wideText(for: 7 * 24 * 60 * 60))")
-        case .thisMonth: "This month"
-        case .allTime: "All time"
+        case .thisMonth: String(localized: "This month")
+        case .allTime: String(localized: "All time")
         }
     }
 
@@ -125,11 +125,11 @@ enum MovesIntentError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .runtimeUnavailable:
-            "Moves is not ready yet. Please open the app once and try again."
+            String(localized: "Moves is not ready yet. Please open the app once and try again.")
         case .noTimelineData(let period):
-            "Moves has no timeline activity for \(period.lowercased())."
+            String(localized: "Moves has no timeline activity for \(period.lowercased()).")
         case .exportFailed:
-            "Moves could not create the export file."
+            String(localized: "Moves could not create the export file.")
         }
     }
 }
@@ -161,47 +161,47 @@ final class MovesIntentRuntime {
     func startRouteTracking(duration: TemporaryRouteTrackingDuration) throws -> String {
         guard let captureManager else { throw MovesIntentError.runtimeUnavailable }
         guard captureManager.isLocationTrackingAvailable else {
-            return "Location tracking is unavailable in Moves for Mac."
+            return String(localized: "Location tracking is unavailable in Moves for Mac.")
         }
 
         if captureManager.isDemoMode {
-            return "Moves is using simulator demo data, so real route tracking was not started."
+            return String(localized: "Moves is using simulator demo data, so real route tracking was not started.")
         }
 
         switch captureManager.authorizationStatus {
         case .denied:
-            return "Location access is denied. Allow location access for Moves in Settings before starting real route tracking."
+            return String(localized: "Location access is denied. Allow location access for Moves in Settings before starting real route tracking.")
         case .restricted:
-            return "Location access is restricted on this device, so Moves cannot start real route tracking."
+            return String(localized: "Location access is restricted on this device, so Moves cannot start real route tracking.")
         case .notDetermined:
             captureManager.enableTemporaryRouteTracking(duration: duration)
-            return "Moves is requesting location access. Real route tracking will start after you allow access."
+            return String(localized: "Moves is requesting location access. Real route tracking will start after you allow access.")
         case .authorizedAlways, .authorizedWhenInUse:
             captureManager.enableTemporaryRouteTracking(duration: duration)
             let backgroundNote = captureManager.authorizationStatus == .authorizedWhenInUse
-                ? " It will only continue while Moves is open until Always location access is enabled."
+                ? String(localized: " It will only continue while Moves is open until Always location access is enabled.")
                 : ""
-            return "Real route tracking is on \(duration.availabilityText).\(backgroundNote)"
+            return String(localized: "Real route tracking is on \(duration.availabilityText).\(backgroundNote)")
         @unknown default:
-            return "Moves could not determine the current location permission."
+            return String(localized: "Moves could not determine the current location permission.")
         }
     }
 
     func stopRouteTracking() throws -> String {
         guard let captureManager else { throw MovesIntentError.runtimeUnavailable }
         guard captureManager.isLocationTrackingAvailable else {
-            return "Location tracking is unavailable in Moves for Mac."
+            return String(localized: "Location tracking is unavailable in Moves for Mac.")
         }
 
         guard captureManager.isTemporaryRouteTrackingActive else {
-            return "Real route tracking is already off."
+            return String(localized: "Real route tracking is already off.")
         }
 
         captureManager.disableTemporaryRouteTracking()
         if captureManager.isBackgroundLocationListeningEnabled {
-            return "Real route tracking is off. Moves has returned to low-energy background tracking."
+            return String(localized: "Real route tracking is off. Moves has returned to low-energy background tracking.")
         }
-        return "Real route tracking is off. Low-energy background tracking is also disabled."
+        return String(localized: "Real route tracking is off. Low-energy background tracking is also disabled.")
     }
 
     func toggleRouteTracking(defaultDuration: TemporaryRouteTrackingDuration) throws -> String {
@@ -215,29 +215,29 @@ final class MovesIntentRuntime {
     func trackingStatus() throws -> String {
         guard let captureManager else { throw MovesIntentError.runtimeUnavailable }
         guard captureManager.isLocationTrackingAvailable else {
-            return "Location tracking is unavailable in Moves for Mac."
+            return String(localized: "Location tracking is unavailable in Moves for Mac.")
         }
 
         if captureManager.isTemporaryRouteTrackingActive,
            let endsAt = captureManager.temporaryRouteTrackingEndsAt {
             let endTime = endsAt.formatted(date: .omitted, time: .shortened)
-            return "Real route tracking is on until \(endTime). \(captureManager.trackingStatusText)."
+            return String(localized: "Real route tracking is on until \(endTime). \(captureManager.trackingStatusText).")
         }
 
-        return "Real route tracking is off. \(captureManager.trackingStatusText)."
+        return String(localized: "Real route tracking is off. \(captureManager.trackingStatusText).")
     }
 
     func setBackgroundTracking(enabled: Bool) throws -> String {
         guard let captureManager else { throw MovesIntentError.runtimeUnavailable }
         guard captureManager.isLocationTrackingAvailable else {
-            return "Location tracking is unavailable in Moves for Mac."
+            return String(localized: "Location tracking is unavailable in Moves for Mac.")
         }
         captureManager.setBackgroundLocationListeningEnabled(enabled)
 
         if enabled {
-            return "Low-energy background tracking is enabled."
+            return String(localized: "Low-energy background tracking is enabled.")
         }
-        return "Low-energy background tracking is disabled. Real route tracking can still be started separately."
+        return String(localized: "Low-energy background tracking is disabled. Real route tracking can still be started separately.")
     }
 
     func timelineSummary(for period: MovesTimelinePeriod, now: Date = .now) throws -> String {
@@ -255,18 +255,18 @@ final class MovesIntentRuntime {
             .map(\.key)
 
         var parts = [
-            "\(places) \(places == 1 ? "place" : "places")",
-            "\(moves.count) \(moves.count == 1 ? "move" : "moves")",
-            "\(Self.distanceText(distance)) traveled",
-            "\(DurationFormatter.text(for: movingTime)) moving",
+            places == 1 ? String(localized: "1 place") : String(localized: "\(places) places"),
+            moves.count == 1 ? String(localized: "1 move") : String(localized: "\(moves.count) moves"),
+            String(localized: "\(Self.distanceText(distance)) traveled"),
+            String(localized: "\(DurationFormatter.text(for: movingTime)) moving"),
         ]
         if steps > 0 {
-            parts.append("\(steps.formatted()) steps")
+            parts.append(String(localized: "\(steps.formatted()) steps"))
         }
 
-        var summary = "\(period.title): \(Self.joinForSpeech(parts))."
+        var summary = String(localized: "\(period.title): \(parts.formatted(.list(type: .and))).")
         if let topMode, distance > 0 {
-            summary += " Most distance was by \(topMode.title.lowercased())."
+            summary += String(localized: " Most distance was by \(topMode.title.lowercased()).")
         }
         return summary
     }
@@ -321,11 +321,6 @@ final class MovesIntentRuntime {
     private static func distanceText(_ meters: CLLocationDistance) -> String {
         MovesMeasurementFormatter.distance(meters: meters)
     }
-
-    private static func joinForSpeech(_ values: [String]) -> String {
-        guard values.count > 1 else { return values.first ?? "" }
-        return values.dropLast().joined(separator: ", ") + ", and " + values.last!
-    }
 }
 
 struct VisitedPlaceEntity: IndexedEntity, URLRepresentableEntity, Sendable {
@@ -341,7 +336,7 @@ struct VisitedPlaceEntity: IndexedEntity, URLRepresentableEntity, Sendable {
     init(place: VisitPlace) {
         id = place.id.uuidString
         let label = place.displayTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        name = label.isEmpty ? "Visited place" : label
+        name = label.isEmpty ? String(localized: "Visited place") : label
         visitedAt = place.arrivalDate
         dayKey = place.dayTimeline?.dayKey ?? DayTimeline.makeDayKey(for: place.arrivalDate)
     }
@@ -664,7 +659,7 @@ struct ExportMovesTimelineIntent: AppIntent {
             period: period,
             format: format.timelineExportFormat
         )
-        let message = "Exported \(period.title.lowercased()) as \(format.rawValue)."
+        let message = String(localized: "Exported \(period.title.lowercased()) as \(format.rawValue).")
         return .result(value: file, dialog: IntentDialog(stringLiteral: message))
     }
 }

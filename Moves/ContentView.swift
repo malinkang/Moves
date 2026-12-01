@@ -22,9 +22,9 @@ private enum TimelinePerformanceInstrumentation {
 }
 
 private struct TrackingPermissionPrompt {
-    let title: String
-    let message: String
-    let buttonTitle: String?
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+    let buttonTitle: LocalizedStringKey?
     let action: TrackingPromptAction?
 }
 
@@ -190,7 +190,7 @@ func trackingStatusBannerData(
 
     if let lastErrorMessage = captureManager.lastErrorMessage {
         return TrackingStatusBannerData(
-            title: "Location tracking error",
+            title: String(localized: "Location tracking error"),
             message: lastErrorMessage,
             systemImage: "exclamationmark.triangle.fill",
             tint: .red
@@ -202,14 +202,14 @@ func trackingStatusBannerData(
         switch captureManager.authorizationStatus {
         case .authorizedAlways, .authorizedWhenInUse:
             return TrackingStatusBannerData(
-                title: "Real route tracking on",
+                title: String(localized: "Real route tracking on"),
                 message: temporaryRouteTrackingBannerMessage(
                     for: captureManager,
                     context: context
                 ),
                 systemImage: "location.fill.viewfinder",
                 tint: MovesPalette.routeTracking,
-                buttonTitle: context == .timeline ? "Turn off now" : nil,
+                buttonTitle: context == .timeline ? String(localized: "Turn off now") : nil,
                 buttonRole: context == .timeline ? .destructive : nil
             )
         case .notDetermined, .denied, .restricted:
@@ -223,8 +223,8 @@ func trackingStatusBannerData(
         switch captureManager.authorizationStatus {
         case .authorizedAlways, .authorizedWhenInUse:
             return TrackingStatusBannerData(
-                title: "Location tracking is turned off",
-                message: "Moves is not listening for visits or significant location changes. Turn it back on in Route Tracking settings.",
+                title: String(localized: "Location tracking is turned off"),
+                message: String(localized: "Moves is not listening for visits or significant location changes. Turn it back on in Route Tracking settings."),
                 systemImage: "location.slash",
                 tint: .secondary
             )
@@ -243,42 +243,42 @@ func trackingStatusBannerData(
     case .authorizedAlways:
         return TrackingStatusBannerData(
             title: captureManager.trackingStatusText,
-            message: "Background tracking is enabled.",
+            message: String(localized: "Background tracking is enabled."),
             systemImage: "location.fill",
             tint: MovesPalette.place
         )
     case .authorizedWhenInUse:
         return TrackingStatusBannerData(
             title: captureManager.trackingStatusText,
-            message: "Moves can read location while open. Grant Always to keep recording in the background.",
+            message: String(localized: "Moves can read location while open. Grant Always to keep recording in the background."),
             systemImage: "location.fill",
             tint: MovesPalette.start
         )
     case .notDetermined:
         return TrackingStatusBannerData(
             title: captureManager.trackingStatusText,
-            message: "Allow location access to start recording on this device.",
+            message: String(localized: "Allow location access to start recording on this device."),
             systemImage: "location.slash",
             tint: .secondary
         )
     case .denied:
         return TrackingStatusBannerData(
             title: captureManager.trackingStatusText,
-            message: "Enable location in Settings if you want Moves to record visits and movement.",
+            message: String(localized: "Enable location in Settings if you want Moves to record visits and movement."),
             systemImage: "location.slash",
             tint: .secondary
         )
     case .restricted:
         return TrackingStatusBannerData(
             title: captureManager.trackingStatusText,
-            message: "This device does not allow location access for Moves.",
+            message: String(localized: "This device does not allow location access for Moves."),
             systemImage: "lock.fill",
             tint: .secondary
         )
     @unknown default:
         return TrackingStatusBannerData(
-            title: "Unknown location state",
-            message: "Moves could not determine the current location permission state.",
+            title: String(localized: "Unknown location state"),
+            message: String(localized: "Moves could not determine the current location permission state."),
             systemImage: "questionmark.circle",
             tint: .secondary
         )
@@ -297,26 +297,26 @@ private func temporaryRouteTrackingBannerMessage(
     case .authorizedAlways:
         switch context {
         case .timeline:
-            return "Frequent GPS updates are enabled \(durationText). Battery use is higher.\(autoStopText)"
+            return String(localized: "Frequent GPS updates are enabled \(durationText). Battery use is higher.\(autoStopText)")
         case .settings:
-            return "Frequent GPS updates are enabled \(durationText). Battery use is higher and Moves will switch back automatically.\(autoStopText)"
+            return String(localized: "Frequent GPS updates are enabled \(durationText). Battery use is higher and Moves will switch back automatically.\(autoStopText)")
         }
     case .authorizedWhenInUse:
         switch context {
         case .timeline:
-            return "Frequent GPS updates are enabled \(durationText) while Moves is open. Battery use is higher. Always is needed for background tracking.\(autoStopText)"
+            return String(localized: "Frequent GPS updates are enabled \(durationText) while Moves is open. Battery use is higher. Always is needed for background tracking.\(autoStopText)")
         case .settings:
-            return "Frequent GPS updates are enabled \(durationText) while Moves is open. Battery use is higher. Always is needed for background tracking.\(autoStopText)"
+            return String(localized: "Frequent GPS updates are enabled \(durationText) while Moves is open. Battery use is higher. Always is needed for background tracking.\(autoStopText)")
         }
     case .notDetermined, .denied, .restricted:
         switch context {
         case .timeline:
-            return "Frequent GPS updates are ready once location access is allowed."
+            return String(localized: "Frequent GPS updates are ready once location access is allowed.")
         case .settings:
-            return "Frequent GPS updates are ready once location access is allowed."
+            return String(localized: "Frequent GPS updates are ready once location access is allowed.")
         }
     @unknown default:
-        return "Frequent GPS updates are enabled."
+        return String(localized: "Frequent GPS updates are enabled.")
     }
 }
 
@@ -334,7 +334,7 @@ private func temporaryRouteTrackingAutoStopText(
     case (true, false):
         return String(localized: " It will also stop if battery reaches \(batteryThreshold).")
     case (false, true):
-        return " It will also stop if Low Power Mode turns on."
+        return String(localized: " It will also stop if Low Power Mode turns on.")
     case (false, false):
         return ""
     }
@@ -792,7 +792,7 @@ struct ContentView: View {
         ) {
             Button("OK", role: .cancel) { routeImportOpenError = nil }
         } message: {
-            Text(routeImportOpenError ?? "The route file could not be opened.")
+            Text(routeImportOpenError ?? String(localized: "The route file could not be opened."))
         }
         .confirmationDialog("Delete Day?", isPresented: $isConfirmingDayDeletion, titleVisibility: .visible) {
             Button("Delete Day", role: .destructive) { deleteSelectedDay() }
@@ -1384,16 +1384,16 @@ struct ContentView: View {
         case .notDetermined:
             return TrackingPermissionPrompt(
                 title: "Enable location tracking",
-                message: "Moves needs location access to record your timeline. We will ask for While Using first, then immediately request Always for background tracking.",
+                message: "Allow location access to record your timeline. To record in the background, choose Always in Settings.",
                 buttonTitle: "Allow Location Access",
                 action: .requestAuthorization
             )
         case .authorizedWhenInUse:
             return TrackingPermissionPrompt(
                 title: "Allow Always for background tracking",
-                message: "We can already read your location while the app is open. Tap below to switch to Always so Moves can keep recording in the background.",
-                buttonTitle: "Continue to Always",
-                action: .requestAuthorization
+                message: "Open Settings, tap Location, then choose Always to let Moves record in the background.",
+                buttonTitle: "Open Location Settings",
+                action: .openSettings
             )
         case .denied:
             return TrackingPermissionPrompt(
@@ -1587,8 +1587,11 @@ struct ContentView: View {
             let filledGapCount = await captureManager.fillVisitGaps(onDayWithKey: selectedDay.dayKey)
             isFillingSelectedDayGaps = false
             gapFillResultMessage = filledGapCount == 0
-                ? "No missing moves were found on this day."
-                : "Filled \(filledGapCount) missing move\(filledGapCount == 1 ? "" : "s") on this day."
+                ? String(localized: "No missing moves were found on this day.")
+
+                : filledGapCount == 1
+                    ? String(localized: "Filled 1 missing move on this day.")
+                    : String(localized: "Filled \(filledGapCount) missing moves on this day.")
             isShowingGapFillResult = true
             publishWidgetSnapshot()
             cloudDataPresencePublisher.publishSoon()
@@ -1603,15 +1606,18 @@ struct ContentView: View {
             do {
                 let changed = try await captureManager.reconstructDay(onDayWithKey: dayKey, replacingExisting: true)
                 gapFillResultMessage = changed == 0
-                    ? "Reconstruction finished using the saved evidence. Original fixes and protected records were preserved."
-                    : "Reconstructed \(changed) movement segment\(changed == 1 ? "" : "s") from recorded evidence."
+                    ? String(localized: "Reconstruction finished using the saved evidence. Original fixes and protected records were preserved.")
+
+                    : changed == 1
+                        ? String(localized: "Reconstructed 1 movement segment from recorded evidence.")
+                        : String(localized: "Reconstructed \(changed) movement segments from recorded evidence.")
                 if captureManager.reconstructionHasProvisionalModes {
-                    gapFillResultMessage += " Some transport modes remain uncertain. Railway data may be unavailable or ambiguous."
+                    gapFillResultMessage += String(localized: " Some transport modes remain uncertain. Railway data may be unavailable or ambiguous.")
                 }
                 publishWidgetSnapshot()
                 cloudDataPresencePublisher.publishSoon()
             } catch {
-                gapFillResultMessage = "Could not reconstruct the day: \(error.localizedDescription)"
+                gapFillResultMessage = String(localized: "Could not reconstruct the day: \(error.localizedDescription)")
             }
             isShowingGapFillResult = true
         }
@@ -2087,7 +2093,7 @@ enum TimelineExporter {
 
           <trk>
             <name>\(xmlEscaped(trackName))</name>
-            <type>\(xmlEscaped(move.transportMode.title))</type>
+            <type>\(xmlEscaped(move.transportMode.exportTitle))</type>
         """
 
         if let comment = move.comment?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -2152,7 +2158,7 @@ enum TimelineExporter {
           </metadata>
           <trk>
             <name>\(xmlEscaped(trackName))</name>
-            <type>\(xmlEscaped(move.transportMode.title))</type>
+            <type>\(xmlEscaped(move.transportMode.exportTitle))</type>
             <trkseg>
         """
 
@@ -2197,7 +2203,7 @@ enum TimelineExporter {
             var xml = """
             <?xml version="1.0" encoding="UTF-8"?>
             <gpx version="1.1" creator="Moves" xmlns="http://www.topografix.com/GPX/1/1">
-              <trk><name>\(xmlEscaped(title))</name><type>\(xmlEscaped(move.transportMode.title))</type><trkseg>
+              <trk><name>\(xmlEscaped(title))</name><type>\(xmlEscaped(move.transportMode.exportTitle))</type><trkseg>
             """
             for point in points {
                 xml += "\n    <trkpt lat=\"\(coordinateString(point.latitude))\" lon=\"\(coordinateString(point.longitude))\">"
@@ -2278,7 +2284,7 @@ enum TimelineExporter {
             let sortedPlaces = day.places.sorted(by: { $0.arrivalDate < $1.arrivalDate })
             for place in sortedPlaces {
                 xml += """
-                
+
                   <wpt lat="\(coordinateString(place.latitude))" lon="\(coordinateString(place.longitude))">
                     <name>\(xmlEscaped(place.displayTitle))</name>
                     <time>\(iso8601.string(from: place.arrivalDate))</time>
@@ -2290,7 +2296,7 @@ enum TimelineExporter {
             guard !sortedMoves.isEmpty else { continue }
 
             xml += """
-            
+
               <trk>
                 <name>\(xmlEscaped(day.dayKey))</name>
             """
@@ -2300,44 +2306,44 @@ enum TimelineExporter {
                 guard points.count > 1 else { continue }
 
                 xml += """
-                
+
                     <trkseg>
                 """
 
                 for point in points {
                     xml += """
-                    
+
                       <trkpt lat="\(coordinateString(point.latitude))" lon="\(coordinateString(point.longitude))">
                     """
 
                     if let elevation = point.elevation, elevation.isFinite {
                         xml += """
-                        
+
                             <ele>\(elevationString(elevation))</ele>
                         """
                     }
 
                     xml += """
-                    
+
                         <time>\(iso8601.string(from: point.timestamp))</time>
                       </trkpt>
                     """
                 }
 
                 xml += """
-                
+
                     </trkseg>
                 """
             }
 
             xml += """
-            
+
               </trk>
             """
         }
 
         xml += """
-        
+
         </gpx>
         """
 

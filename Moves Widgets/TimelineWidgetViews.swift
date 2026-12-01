@@ -93,8 +93,8 @@ struct MovesSmallWidget: View {
 
             Text(
                 showsTransportBreakdown
-                    ? (snapshot.primaryTransportMetric?.title ?? "Moved")
-                    : "\(snapshot.visitedLocationCount) places visited"
+                    ? (snapshot.primaryTransportMetric?.localizedTitle ?? String(localized: "Moved"))
+                    : String(localized: "\(snapshot.visitedLocationCount) places visited")
             )
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -220,7 +220,7 @@ struct MovesMetricBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Label(metric.title, systemImage: metric.symbolName)
+                Label(metric.localizedTitle, systemImage: metric.symbolName)
                     .foregroundStyle(Color(metric.colorAssetName))
                 Spacer()
                 Text(distanceText(metric.distanceMeters))
@@ -266,7 +266,7 @@ struct MovesRectangularAccessory: View {
                 .font(.caption.weight(.semibold))
             Text("\(distanceText(snapshot.totalDistanceMeters)) · \(snapshot.visitedLocationCount) places")
             if let metric = snapshot.primaryTransportMetric {
-                Text("\(metric.title) \(distanceText(metric.distanceMeters))")
+                Text("\(metric.localizedTitle) \(distanceText(metric.distanceMeters))")
                     .foregroundStyle(.secondary)
             }
         }

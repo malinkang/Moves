@@ -108,7 +108,7 @@ enum CrossDeviceWorkCoordinationError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .unavailable:
-            return "Shared work was deferred because cross-device coordination is unavailable."
+            return String(localized: "Shared work was deferred because cross-device coordination is unavailable.")
         }
     }
 }

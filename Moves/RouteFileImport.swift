@@ -1309,11 +1309,11 @@ final class RouteFileImporter: ObservableObject {
     func start(urls: [URL], configuration: RouteFileImportConfiguration) -> Bool {
         restorePersistedStateIfNeeded()
         guard !urls.isEmpty else {
-            lastErrorMessage = "No route files were selected."
+            lastErrorMessage = String(localized: "No route files were selected.")
             return false
         }
         guard !isImporting else {
-            lastErrorMessage = "Another route-file import is already running."
+            lastErrorMessage = String(localized: "Another route-file import is already running.")
             return false
         }
         lastErrorMessage = nil
@@ -2579,7 +2579,7 @@ final class RouteWatchFolderManager: ObservableObject {
 
     func selectFolder(_ url: URL) {
         guard let bookmark = makeBookmark(for: url) else {
-            lastErrorMessage = "Moves could not remember access to that folder. Please choose it again."
+            lastErrorMessage = String(localized: "Moves could not remember access to that folder. Please choose it again.")
             return
         }
         RouteWatchFolderStore.bookmarkData = bookmark
@@ -2636,7 +2636,7 @@ final class RouteWatchFolderManager: ObservableObject {
         }
 
         guard let folder = resolveFolder() else {
-            lastErrorMessage = "The watch folder is no longer available. Choose it again in Settings."
+            lastErrorMessage = String(localized: "The watch folder is no longer available. Choose it again in Settings.")
             return
         }
 
@@ -2775,7 +2775,7 @@ struct RouteWatchFolderSettingsView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                RouteWatchFolderSettingsCard(title: "Watch folder") {
+                RouteWatchFolderSettingsCard(title: String(localized: "Watch folder")) {
                     Toggle("Automatically import new route files", isOn: enabledBinding)
                         .disabled(manager.folderName == nil)
 
@@ -2830,7 +2830,7 @@ struct RouteWatchFolderSettingsView: View {
                     }
                 }
 
-                RouteWatchFolderSettingsCard(title: "How it works") {
+                RouteWatchFolderSettingsCard(title: String(localized: "How it works")) {
                     Text("The folder is scanned when Moves becomes active and opportunistically in the background. iOS may delay background scans, so imports are automatic but not necessarily immediate.")
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundStyle(.secondary)
@@ -2943,8 +2943,8 @@ struct RouteFileImportOptionsView: View {
                     RouteImportSourceNotice()
 
                     ImportOptionsCard(
-                        title: "File preparation",
-                        subtitle: "Choose how Moves uses temporary storage while importing.",
+                        title: String(localized: "File preparation"),
+                        subtitle: String(localized: "Choose how Moves uses temporary storage while importing."),
                         systemImage: "externaldrive"
                     ) {
                         VStack(spacing: 10) {
@@ -2965,8 +2965,8 @@ struct RouteFileImportOptionsView: View {
 
 #if os(macOS)
                     ImportOptionsCard(
-                        title: "Menu bar progress",
-                        subtitle: "Keep import progress and controls available outside the Moves window.",
+                        title: String(localized: "Menu bar progress"),
+                        subtitle: String(localized: "Keep import progress and controls available outside the Moves window."),
                         systemImage: "menubar.rectangle"
                     ) {
                         Toggle("Show import status in the menu bar", isOn: $showsImportStatusInMenuBar)
@@ -2975,8 +2975,8 @@ struct RouteFileImportOptionsView: View {
 #endif
 
                     ImportOptionsCard(
-                        title: "Route mapping",
-                        subtitle: "Choose how imported coordinates become routes on your timeline.",
+                        title: String(localized: "Route mapping"),
+                        subtitle: String(localized: "Choose how imported coordinates become routes on your timeline."),
                         systemImage: "map"
                     ) {
                         VStack(spacing: 10) {
@@ -3014,8 +3014,8 @@ struct RouteFileImportOptionsView: View {
                     }
 
                     ImportOptionsCard(
-                        title: "Existing data behaviour",
-                        subtitle: "Choose what happens when imported times overlap your timeline.",
+                        title: String(localized: "Existing data behaviour"),
+                        subtitle: String(localized: "Choose what happens when imported times overlap your timeline."),
                         systemImage: "calendar"
                     ) {
                         VStack(spacing: 10) {
@@ -3277,8 +3277,8 @@ enum RouteFileImportBackgroundTask {
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: continuedTaskIdentifier)
         let request = BGContinuedProcessingTaskRequest(
             identifier: continuedTaskIdentifier,
-            title: "Importing routes",
-            subtitle: "Moves is importing your route files"
+            title: String(localized: "Importing routes"),
+            subtitle: String(localized: "Moves is importing your route files")
         )
         request.strategy = .fail
         do {
@@ -3514,7 +3514,7 @@ struct RouteFileImportSettingsView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                RouteImportCard(title: "Route Files") {
+                RouteImportCard(title: String(localized: "Route Files")) {
                     RouteImportActionRow(
                         title: importer.isImporting ? "Importing route files..." : "Import route files",
                         systemImage: "square.and.arrow.down",

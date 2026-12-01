@@ -2765,21 +2765,21 @@ enum DayTransportBucket: String, CaseIterable {
     var title: String {
         switch self {
         case .walking:
-            return "Walking"
+            return String(localized: "Walking")
         case .swimming:
-            return "Swimming"
+            return String(localized: "Swimming")
         case .cycling:
-            return "Bike"
+            return String(localized: "Bike")
         case .automotive:
-            return "Car"
+            return String(localized: "Car")
         case .motorcycle:
-            return "Motorcycle"
+            return String(localized: "Motorcycle")
         case .train:
-            return "Train"
+            return String(localized: "Train")
         case .plane:
-            return "Plane"
+            return String(localized: "Plane")
         case .boat:
-            return "Boat"
+            return String(localized: "Boat")
         }
     }
 
@@ -2962,7 +2962,7 @@ private struct RawLocationFixMarker: Identifiable {
     var description: String {
         let accuracy = horizontalAccuracy.isFinite && horizontalAccuracy >= 0
             ? "±\(Int(horizontalAccuracy.rounded())) m"
-            : "accuracy unavailable"
+            : String(localized: "accuracy unavailable")
         return "\(source.displayName), \(timestamp.formatted(date: .abbreviated, time: .standard)), \(accuracy)"
     }
 }
@@ -4523,8 +4523,8 @@ struct TimelineRowPresentation: Identifiable, Equatable {
         case .move(let segment):
             let timelineStartDate = segment.timelineStartDate
             clockText = Self.timeString(from: timelineStartDate)
-            let start = segment.startPlace?.displayTitle ?? "Unknown start"
-            let end = segment.endPlace?.displayTitle ?? "Unknown destination"
+            let start = segment.startPlace?.displayTitle ?? String(localized: "Unknown start")
+            let end = segment.endPlace?.displayTitle ?? String(localized: "Unknown destination")
             titleText = "\(start) to \(end)"
 
             let duration = DurationFormatter.text(for: segment.timelineDuration)
@@ -4585,7 +4585,7 @@ struct TimelineRowPresentation: Identifiable, Equatable {
             titleText = "OS location fix"
             let accuracy = location.horizontalAccuracy.isFinite && location.horizontalAccuracy >= 0
                 ? "±\(Int(location.horizontalAccuracy.rounded())) m"
-                : "accuracy unavailable"
+                : String(localized: "accuracy unavailable")
             subtitleText = "\(location.source.displayName)   \(location.timestamp.formatted(date: .omitted, time: .standard))   \(accuracy)"
             tertiaryText = Self.coordinateString(latitude: location.latitude, longitude: location.longitude)
             iconName = "location.circle.fill"
@@ -4761,17 +4761,17 @@ enum TimelineEntry: Identifiable {
     var titleText: String {
         switch self {
         case .start(let place, _):
-            return "Start at \(place.displayTitle)"
+            return String(localized: "Start at \(place.displayTitle)")
         case .place(let place):
             return place.displayTitle
         case .move(let segment):
-            let start = segment.startPlace?.displayTitle ?? "Unknown start"
-            let end = segment.endPlace?.displayTitle ?? "Unknown destination"
-            return "\(start) to \(end)"
+            let start = segment.startPlace?.displayTitle ?? String(localized: "Unknown start")
+            let end = segment.endPlace?.displayTitle ?? String(localized: "Unknown destination")
+            return String(localized: "\(start) to \(end)")
         case .liveRoute:
-            return "Live route tracking"
+            return String(localized: "Live route tracking")
         case .rawFix:
-            return "OS location fix"
+            return String(localized: "OS location fix")
         case .sample(let location, _, let resolvedName):
             if let resolvedName,
                !resolvedName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -4787,14 +4787,16 @@ enum TimelineEntry: Identifiable {
     var subtitleText: String {
         switch self {
         case .start:
-            return "Carried over from previous day"
+            return String(localized: "Carried over from previous day")
 
         case .place(let place):
             guard let departure = place.departureDate else {
-                return "In progress"
+                return String(localized: "In progress")
             }
             let duration = DurationFormatter.text(for: departure.timeIntervalSince(place.arrivalDate))
-            return place.isInferredStay ? "Approximate stay · \(duration)" : "Stayed \(duration)"
+            return place.isInferredStay
+                ? String(localized: "Approximate stay · \(duration)")
+                : String(localized: "Stayed \(duration)")
 
         case .move(let segment):
             let duration = DurationFormatter.text(for: segment.timelineDuration)
@@ -4811,16 +4813,16 @@ enum TimelineEntry: Identifiable {
                 .formatted(.measurement(width: .abbreviated, usage: .road))
 
             if snapshot.sampleCount == 0 {
-                return "Waiting for the first live GPS fix"
+                return String(localized: "Waiting for the first live GPS fix")
             }
 
-            return "\(snapshot.sampleCount) live fixes   \(duration)   \(distance)"
+            return String(localized: "\(snapshot.sampleCount) live fixes   \(duration)   \(distance)")
         case .sample:
-            return "In progress"
+            return String(localized: "In progress")
         case .rawFix(let location):
             let accuracy = location.horizontalAccuracy.isFinite && location.horizontalAccuracy >= 0
                 ? "±\(Int(location.horizontalAccuracy.rounded())) m"
-                : "accuracy unavailable"
+                : String(localized: "accuracy unavailable")
             return "\(location.source.displayName)   \(location.timestamp.formatted(date: .omitted, time: .standard))   \(accuracy)"
         }
     }
@@ -4831,7 +4833,7 @@ enum TimelineEntry: Identifiable {
             var details: [String] = []
 
             if let stepCount = segment.stepCount, stepCount > 0 {
-                details.append("\(stepCount.formatted(.number)) steps")
+                details.append(String(localized: "\(stepCount.formatted(.number)) steps"))
             }
 
             if let averageSpeed = Self.averageSpeedText(for: segment) {
@@ -4841,16 +4843,16 @@ enum TimelineEntry: Identifiable {
             return details.isEmpty ? nil : details.joined(separator: "   ")
         case .liveRoute(let snapshot):
             if snapshot.sampleCount == 0 {
-                return "Tracking will start as soon as GPS provides the first fix."
+                return String(localized: "Tracking will start as soon as GPS provides the first fix.")
             }
-            return "Last update \(snapshot.latestDate.formatted(date: .omitted, time: .shortened))"
+            return String(localized: "Last update \(snapshot.latestDate.formatted(date: .omitted, time: .shortened))")
         case .rawFix(let location):
             return Self.coordinateString(latitude: location.latitude, longitude: location.longitude)
         case .sample(_, let sampleCount, _):
             if sampleCount == 1 {
-                return "1 location sample captured"
+                return String(localized: "1 location sample captured")
             }
-            return "\(sampleCount) location samples captured"
+            return String(localized: "\(sampleCount) location samples captured")
         default:
             return nil
         }

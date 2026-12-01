@@ -17,16 +17,16 @@ struct MovesJumpToDateView: View {
 
         var title: String {
             switch self {
-            case .overall: return "Overall"
-            case .placeCount: return "Places"
-            case .onFoot: return "On Foot"
-            case .swimming: return "Swim"
-            case .cycling: return "Cycle"
-            case .automotive: return "Car"
-            case .motorcycle: return "Motorcycle"
-            case .train: return "Train"
-            case .plane: return "Plane"
-            case .boat: return "Boat"
+            case .overall: return String(localized: "Overall")
+            case .placeCount: return String(localized: "Places")
+            case .onFoot: return String(localized: "On Foot")
+            case .swimming: return String(localized: "Swim")
+            case .cycling: return String(localized: "Cycle")
+            case .automotive: return String(localized: "Car")
+            case .motorcycle: return String(localized: "Motorcycle")
+            case .train: return String(localized: "Train")
+            case .plane: return String(localized: "Plane")
+            case .boat: return String(localized: "Boat")
             }
         }
 

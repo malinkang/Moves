@@ -242,7 +242,9 @@ private struct MacImportMenuBarLabel: View {
             isActive: job != nil && job?.state != .paused
         )
         .frame(width: 17, height: 17)
-        .accessibilityLabel(job == nil ? "No active import" : "Route import progress")
+        .accessibilityLabel(
+            job == nil ? String(localized: "No active import") : String(localized: "Route import progress")
+        )
     }
 }
 
@@ -307,8 +309,8 @@ private struct MacImportMenuBarView: View {
         ProgressView(value: job.counters.progress ?? 0)
 
         HStack(alignment: .top, spacing: 20) {
-            timeValue(title: "Current time", value: now.formatted(date: .omitted, time: .standard))
-            timeValue(title: "Estimated end", value: estimatedEndDescription(for: job, now: now))
+            timeValue(title: String(localized: "Current time"), value: now.formatted(date: .omitted, time: .standard))
+            timeValue(title: String(localized: "Estimated end"), value: estimatedEndDescription(for: job, now: now))
         }
 
         Divider()
@@ -334,7 +336,7 @@ private struct MacImportMenuBarView: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer(minLength: 4)
-                        Text(index == 0 ? "Current" : "Next")
+                        Text(index == 0 ? String(localized: "Current") : String(localized: "Next"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -361,7 +363,10 @@ private struct MacImportMenuBarView: View {
                     importer.pause()
                 }
             } label: {
-                Label(job.state == .paused ? "Resume" : "Pause", systemImage: job.state == .paused ? "play.fill" : "pause.fill")
+                Label(
+                    job.state == .paused ? String(localized: "Resume") : String(localized: "Pause"),
+                    systemImage: job.state == .paused ? "play.fill" : "pause.fill"
+                )
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -410,24 +415,24 @@ private struct MacImportMenuBarView: View {
 
     private func statusTitle(for job: ImportJobRecord) -> String {
         switch job.state {
-        case .queued: "Waiting to import"
-        case .acquiring: "Preparing files"
-        case .parsing: "Reading route file"
-        case .importing: "Importing routes"
-        case .postProcessing: "Finishing import"
-        case .paused: "Import paused"
-        default: "Route import"
+        case .queued: String(localized: "Waiting to import")
+        case .acquiring: String(localized: "Preparing files")
+        case .parsing: String(localized: "Reading route file")
+        case .importing: String(localized: "Importing routes")
+        case .postProcessing: String(localized: "Finishing import")
+        case .paused: String(localized: "Import paused")
+        default: String(localized: "Route import")
         }
     }
 
     private func progressDescription(for job: ImportJobRecord) -> String {
         guard job.counters.itemCount > 0 else { return importer.importProgressText }
-        return "\(job.counters.completedItemCount.formatted()) of \(job.counters.itemCount.formatted()) files"
+        return String(localized: "\(job.counters.completedItemCount.formatted()) of \(job.counters.itemCount.formatted()) files")
     }
 
     private func estimatedEndDescription(for job: ImportJobRecord, now: Date) -> String {
-        guard job.state != .paused else { return "Paused" }
-        guard let estimate = job.estimatedCompletionDate(at: now) else { return "Calculating…" }
+        guard job.state != .paused else { return String(localized: "Paused") }
+        guard let estimate = job.estimatedCompletionDate(at: now) else { return String(localized: "Calculating…") }
         return estimate.formatted(
             date: Calendar.autoupdatingCurrent.isDate(estimate, inSameDayAs: now) ? .omitted : .abbreviated,
             time: .shortened
@@ -566,7 +571,7 @@ private struct MovesMacCommands: Commands {
                 actions?.toggleDemoMode()
             } label: {
                 Label(
-                    actions?.isDemoMode == true ? "Disable Demo Mode" : "Enable Demo Mode",
+                    actions?.isDemoMode == true ? String(localized: "Disable Demo Mode") : String(localized: "Enable Demo Mode"),
                     systemImage: actions?.isDemoMode == true ? "checkmark.circle.fill" : "play.circle"
                 )
             }
@@ -581,7 +586,7 @@ private struct MovesMacCommands: Commands {
 #endif
 
         CommandGroup(after: .sidebar) {
-            Button(actions?.isInspectorPresented == true ? "Hide Inspector" : "Show Inspector") {
+            Button(actions?.isInspectorPresented == true ? String(localized: "Hide Inspector") : String(localized: "Show Inspector")) {
                 actions?.toggleInspector()
             }
             .keyboardShortcut("i", modifiers: [.command, .option])
@@ -629,11 +634,11 @@ private struct MacImportRequest: Identifiable {
     var actionTitle: String {
         switch source {
         case .picker:
-            "Choose files, folder, or ZIP"
+            String(localized: "Choose files, folder, or ZIP")
         case .dropped:
-            urls.count == 1 ? "Import Dropped File" : "Import Dropped Items"
+            urls.count == 1 ? String(localized: "Import Dropped File") : String(localized: "Import Dropped Items")
         case .opened:
-            urls.count == 1 ? "Import Opened File" : "Import Opened Files"
+            urls.count == 1 ? String(localized: "Import Opened File") : String(localized: "Import Opened Files")
         }
     }
 
@@ -659,17 +664,17 @@ private struct MovesMacOnboardingView: View {
     private let pages = [
         MovesMacOnboardingPage(
             id: "iphone",
-            title: "Your timeline starts on iPhone",
-            message: "Moves for iPhone records the places you visit and the trips between them.",
-            details: "Keep Moves running in the background for low-power daily tracking. Your timeline is stored privately and syncs through iCloud, so it can appear here on your Mac.",
+            title: String(localized: "Your timeline starts on iPhone"),
+            message: String(localized: "Moves for iPhone records the places you visit and the trips between them."),
+            details: String(localized: "Keep Moves running in the background for low-power daily tracking. Your timeline is stored privately and syncs through iCloud, so it can appear here on your Mac."),
             systemImage: "iphone",
             appStoreURL: URL(string: "https://apps.apple.com/de/app/moves-daily-log/id6762114616?l=en-GB")
         ),
         MovesMacOnboardingPage(
             id: "import",
-            title: "Bring in routes from anywhere",
-            message: "Add route history from other apps and services with a file import.",
-            details: "Choose Import Route Files… from the File menu, drag files onto this window, or open them with Moves. Folders, ZIP archives, JSON, GPX, TCX, KML, and GeoJSON files are supported.",
+            title: String(localized: "Bring in routes from anywhere"),
+            message: String(localized: "Add route history from other apps and services with a file import."),
+            details: String(localized: "Choose Import Route Files… from the File menu, drag files onto this window, or open them with Moves. Folders, ZIP archives, JSON, GPX, TCX, KML, and GeoJSON files are supported."),
             systemImage: "square.and.arrow.down",
             appStoreURL: nil
         )
@@ -713,7 +718,7 @@ private struct MovesMacOnboardingView: View {
 
                 Spacer()
 
-                Button(selectedPage == pages.count - 1 ? "Start using Moves" : "Continue") {
+                Button(selectedPage == pages.count - 1 ? String(localized: "Start using Moves") : String(localized: "Continue")) {
                     if selectedPage == pages.count - 1 {
                         onComplete()
                     } else {
@@ -777,14 +782,14 @@ private enum MovesMacSettingsSection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .appearance: "Appearance"
-        case .importDefaults: "Import"
-        case .export: "Export"
-        case .data: "Data"
-        case .about: "About"
+        case .general: String(localized: "General")
+        case .appearance: String(localized: "Appearance")
+        case .importDefaults: String(localized: "Import")
+        case .export: String(localized: "Export")
+        case .data: String(localized: "Data")
+        case .about: String(localized: "About")
 #if DEBUG
-        case .photos: "Photos Integration"
+        case .photos: String(localized: "Photos Integration")
 #endif
         }
     }
@@ -1123,13 +1128,13 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
     var title: String {
         if let commonTopic { return commonTopic.title }
         return switch self {
-        case .overview: "Overview"
-        case .timeline: "Browse your timeline"
-        case .importRoutes: "Import route files"
-        case .importQueue: "Manage imports"
-        case .export: "Export timeline data"
-        case .settings: "Settings and privacy"
-        case .shortcuts: "Keyboard shortcuts"
+        case .overview: String(localized: "Overview")
+        case .timeline: String(localized: "Browse your timeline")
+        case .importRoutes: String(localized: "Import route files")
+        case .importQueue: String(localized: "Manage imports")
+        case .export: String(localized: "Export timeline data")
+        case .settings: String(localized: "Settings and privacy")
+        case .shortcuts: String(localized: "Keyboard shortcuts")
         default: ""
         }
     }
@@ -1137,13 +1142,13 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
     var subtitle: String {
         if let commonTopic { return commonTopic.subtitle }
         return switch self {
-        case .overview: "What Moves does and how the Mac app fits in."
-        case .timeline: "Find days, inspect activities, and edit records."
-        case .importRoutes: "Bring route history in from other apps and services."
-        case .importQueue: "Track progress, pause work, and resolve failures."
-        case .export: "Save selected days or your complete history."
-        case .settings: "Configure the workspace, data handling, and storage."
-        case .shortcuts: "Navigate and work quickly from the keyboard."
+        case .overview: String(localized: "What Moves does and how the Mac app fits in.")
+        case .timeline: String(localized: "Find days, inspect activities, and edit records.")
+        case .importRoutes: String(localized: "Bring route history in from other apps and services.")
+        case .importQueue: String(localized: "Track progress, pause work, and resolve failures.")
+        case .export: String(localized: "Save selected days or your complete history.")
+        case .settings: String(localized: "Configure the workspace, data handling, and storage.")
+        case .shortcuts: String(localized: "Navigate and work quickly from the keyboard.")
         default: ""
         }
     }
@@ -1176,25 +1181,25 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
         case .overview:
             [
                 MovesMacHelpSection(
-                    title: "A private travel timeline",
+                    title: String(localized: "A private travel timeline"),
                     paragraphs: [
-                        "Moves records the places you visit and the trips between them. The Mac app turns that history into a searchable library of days, maps, activities, and route details.",
-                        "Your iPhone is the primary recording device. Keep Moves running in the background on iPhone, and the timeline can appear on your Mac through your private iCloud container."
+                        String(localized: "Moves records the places you visit and the trips between them. The Mac app turns that history into a searchable library of days, maps, activities, and route details."),
+                        String(localized: "Your iPhone is the primary recording device. Keep Moves running in the background on iPhone, and the timeline can appear on your Mac through your private iCloud container.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "A typical workflow",
+                    title: String(localized: "A typical workflow"),
                     bullets: [
-                        "Select a day in the sidebar to see its map and activity table.",
-                        "Select a place or move to inspect its metadata in the inspector.",
-                        "Import route files when another app has a more detailed track.",
-                        "Export a day or your complete history when you need to use the data elsewhere."
+                        String(localized: "Select a day in the sidebar to see its map and activity table."),
+                        String(localized: "Select a place or move to inspect its metadata in the inspector."),
+                        String(localized: "Import route files when another app has a more detailed track."),
+                        String(localized: "Export a day or your complete history when you need to use the data elsewhere.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Getting started",
+                    title: String(localized: "Getting started"),
                     paragraphs: [
-                        "Use Welcome to Moves from the Help menu to revisit the short introduction. It explains iPhone recording and the Mac route-file workflow."
+                        String(localized: "Use Welcome to Moves from the Help menu to revisit the short introduction. It explains iPhone recording and the Mac route-file workflow.")
                     ]
                 )
             ]
@@ -1202,24 +1207,24 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
         case .timeline:
             [
                 MovesMacHelpSection(
-                    title: "Find a day",
+                    title: String(localized: "Find a day"),
                     paragraphs: [
-                        "The sidebar groups recorded days by year and month, with recent days near the top. Use the search field to find a date, place name, or transport mode. The date button in the toolbar jumps to the closest recorded day."
+                        String(localized: "The sidebar groups recorded days by year and month, with recent days near the top. Use the search field to find a date, place name, or transport mode. The date button in the toolbar jumps to the closest recorded day.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Read a day",
+                    title: String(localized: "Read a day"),
                     bullets: [
-                        "The map shows places, location samples, and route lines for the selected day.",
-                        "The activity table lists places and moves with their times, distance, duration, and metadata.",
-                        "The inspector shows detailed coordinates, source information, comments, and record identifiers.",
-                        "Use the inspector or an activity context menu to change a move's transport mode."
+                        String(localized: "The map shows places, location samples, and route lines for the selected day."),
+                        String(localized: "The activity table lists places and moves with their times, distance, duration, and metadata."),
+                        String(localized: "The inspector shows detailed coordinates, source information, comments, and record identifiers."),
+                        String(localized: "Use the inspector or an activity context menu to change a move's transport mode.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Edit carefully",
+                    title: String(localized: "Edit carefully"),
                     paragraphs: [
-                        "Move context menus include Duplicate Activity, Simplify Route, and Reset Route Edits. You can delete an entry or an entire day from the inspector or context menu; deletions can be undone with the standard macOS Undo command."
+                        String(localized: "Move context menus include Duplicate Activity, Simplify Route, and Reset Route Edits. You can delete an entry or an entire day from the inspector or context menu; deletions can be undone with the standard macOS Undo command.")
                     ]
                 )
             ]
@@ -1227,31 +1232,31 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
         case .importRoutes:
             [
                 MovesMacHelpSection(
-                    title: "Three ways to import",
+                    title: String(localized: "Three ways to import"),
                     paragraphs: [
-                        "Moves accepts folders, ZIP archives, JSON, GPX, TCX, KML, and GeoJSON files. A batch can contain more than one file."
+                        String(localized: "Moves accepts folders, ZIP archives, JSON, GPX, TCX, KML, and GeoJSON files. A batch can contain more than one file.")
                     ],
                     bullets: [
-                        "Choose File > Import Route Files…",
-                        "Drag files or folders onto a Moves window.",
-                        "Open supported route files in Finder with Moves."
+                        String(localized: "Choose File > Import Route Files…"),
+                        String(localized: "Drag files or folders onto a Moves window."),
+                        String(localized: "Open supported route files in Finder with Moves.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Route mapping",
+                    title: String(localized: "Route mapping"),
                     bullets: [
-                        "Automatic uses the filename and route metadata to choose a mode; detailed flight tracks keep their recorded path.",
-                        "Use a dedicated transport mode when every route in the import represents the same kind of travel.",
-                        "Raw data stores the original GPS points without road or flight map matching."
+                        String(localized: "Automatic uses the filename and route metadata to choose a mode; detailed flight tracks keep their recorded path."),
+                        String(localized: "Use a dedicated transport mode when every route in the import represents the same kind of travel."),
+                        String(localized: "Raw data stores the original GPS points without road or flight map matching.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "When imported times overlap",
+                    title: String(localized: "When imported times overlap"),
                     bullets: [
-                        "Keep existing data and prefer imported route keeps phone samples while using the imported geometry for display.",
-                        "Skip dates that already contain data leaves those dates unchanged.",
-                        "Expand around existing time ranges imports points outside existing moves as separate route chunks.",
-                        "Overwrite existing time ranges removes overlapping moves and samples before importing."
+                        String(localized: "Keep existing data and prefer imported route keeps phone samples while using the imported geometry for display."),
+                        String(localized: "Skip dates that already contain data leaves those dates unchanged."),
+                        String(localized: "Expand around existing time ranges imports points outside existing moves as separate route chunks."),
+                        String(localized: "Overwrite existing time ranges removes overlapping moves and samples before importing.")
                     ]
                 )
             ]
@@ -1259,23 +1264,23 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
         case .importQueue:
             [
                 MovesMacHelpSection(
-                    title: "Follow progress",
+                    title: String(localized: "Follow progress"),
                     paragraphs: [
-                        "After you start an import, the Import Queue shows the current file, completed work, remaining files, and an estimated completion time. The queue is also available from the menu bar when Show import status in the menu bar is enabled."
+                        String(localized: "After you start an import, the Import Queue shows the current file, completed work, remaining files, and an estimated completion time. The queue is also available from the menu bar when Show import status in the menu bar is enabled.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Pause or stop",
+                    title: String(localized: "Pause or stop"),
                     bullets: [
-                        "Pause keeps the import and its staged files available so you can resume later.",
-                        "Stop cancels the active import. Files that have already been committed remain in the timeline.",
-                        "The menu bar item lets you monitor and control an import without keeping the main window in front."
+                        String(localized: "Pause keeps the import and its staged files available so you can resume later."),
+                        String(localized: "Stop cancels the active import. Files that have already been committed remain in the timeline."),
+                        String(localized: "The menu bar item lets you monitor and control an import without keeping the main window in front.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "If something fails",
+                    title: String(localized: "If something fails"),
                     paragraphs: [
-                        "Open Failed Imports in the sidebar or from the History menu. Moves keeps recovery information for unresolved files so you can provide missing details or retry the affected import without starting the whole batch again."
+                        String(localized: "Open Failed Imports in the sidebar or from the History menu. Moves keeps recovery information for unresolved files so you can provide missing details or retry the affected import without starting the whole batch again.")
                     ]
                 )
             ]
@@ -1283,20 +1288,20 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
         case .export:
             [
                 MovesMacHelpSection(
-                    title: "Available exports",
+                    title: String(localized: "Available exports"),
                     paragraphs: [
-                        "GPX contains places and route tracks, GeoJSON contains point and line features, and CSV contains a table of places and moves."
+                        String(localized: "GPX contains places and route tracks, GeoJSON contains point and line features, and CSV contains a table of places and moves.")
                     ],
                     bullets: [
-                        "Export Selected Day creates a GPX or GeoJSON file for the selected day.",
-                        "Export All History creates GPX, GeoJSON, or CSV for all recorded days.",
-                        "You can also export an individual place or move from its context menu."
+                        String(localized: "Export Selected Day creates a GPX or GeoJSON file for the selected day."),
+                        String(localized: "Export All History creates GPX, GeoJSON, or CSV for all recorded days."),
+                        String(localized: "You can also export an individual place or move from its context menu.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Choose what is included",
+                    title: String(localized: "Choose what is included"),
                     paragraphs: [
-                        "Settings > Export controls whether saved places and comments are included. Exports are created through the standard macOS save panel, so you choose the destination and filename each time."
+                        String(localized: "Settings > Export controls whether saved places and comments are included. Exports are created through the standard macOS save panel, so you choose the destination and filename each time.")
                     ]
                 )
             ]
@@ -1304,24 +1309,24 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
         case .settings:
             [
                 MovesMacHelpSection(
-                    title: "Workspace and appearance",
+                    title: String(localized: "Workspace and appearance"),
                     bullets: [
-                        "General controls the inspector and whether the latest recorded day is selected when a window opens.",
-                        "Appearance controls map markers, map elevation, and route line width.",
-                        "Import controls menu bar progress plus the default mapping and overlap choices for new imports.",
-                        "Export controls whether places and comments are included in exported files."
+                        String(localized: "General controls the inspector and whether the latest recorded day is selected when a window opens."),
+                        String(localized: "Appearance controls map markers, map elevation, and route line width."),
+                        String(localized: "Import controls menu bar progress plus the default mapping and overlap choices for new imports."),
+                        String(localized: "Export controls whether places and comments are included in exported files.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Data",
+                    title: String(localized: "Data"),
                     paragraphs: [
-                        "The Data section reports recorded days, moves, samples, imported records, active jobs, and unresolved imports. It is a quick way to understand what Moves currently has stored."
+                        String(localized: "The Data section reports recorded days, moves, samples, imported records, active jobs, and unresolved imports. It is a quick way to understand what Moves currently has stored.")
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Privacy",
+                    title: String(localized: "Privacy"),
                     paragraphs: [
-                        "Location history stays in your private app data and private iCloud container unless you explicitly import, export, or configure an external service. Imported-route recovery information is kept locally so interrupted imports can be resumed or repaired."
+                        String(localized: "Location history stays in your private app data and private iCloud container unless you explicitly import, export, or configure an external service. Imported-route recovery information is kept locally so interrupted imports can be resumed or repaired.")
                     ]
                 )
             ]
@@ -1329,21 +1334,21 @@ private enum MovesMacHelpTopic: CaseIterable, Identifiable, Hashable {
         case .shortcuts:
             [
                 MovesMacHelpSection(
-                    title: "Commands",
+                    title: String(localized: "Commands"),
                     shortcuts: [
-                        ("⌘O", "Import route files"),
-                        ("⇧⌘I", "Show the import queue"),
-                        ("⇧⌘T", "Select today"),
-                        ("⌘[", "Select the previous day"),
-                        ("⌘]", "Select the next day"),
-                        ("⌥⌘I", "Show or hide the inspector"),
-                        ("⌘0", "Open Moves")
+                        ("⌘O", String(localized: "Import route files")),
+                        ("⇧⌘I", String(localized: "Show the import queue")),
+                        ("⇧⌘T", String(localized: "Select today")),
+                        ("⌘[", String(localized: "Select the previous day")),
+                        ("⌘]", String(localized: "Select the next day")),
+                        ("⌥⌘I", String(localized: "Show or hide the inspector")),
+                        ("⌘0", String(localized: "Open Moves"))
                     ]
                 ),
                 MovesMacHelpSection(
-                    title: "Standard macOS commands",
+                    title: String(localized: "Standard macOS commands"),
                     paragraphs: [
-                        "Moves supports the standard macOS Undo, Redo, Copy, and Delete commands where they apply. Right-click a day or activity to see the actions available for that selection."
+                        String(localized: "Moves supports the standard macOS Undo, Redo, Copy, and Delete commands where they apply. Right-click a day or activity to see the actions available for that selection.")
                     ]
                 )
             ]
@@ -1629,7 +1634,7 @@ private struct MovesMacBrowser: View {
         return recordedTimelines.indices.contains(index - 1)
     }
 
-    var body: some View {
+    private var browserNavigation: some View {
         NavigationSplitView { sidebar } detail: {
             switch selection {
             case .imported:
@@ -1697,14 +1702,20 @@ private struct MovesMacBrowser: View {
                     toggleInspector()
                 } label: {
                     Label(
-                        isInspectorPresented ? "Hide Inspector" : "Show Inspector",
+                        isInspectorPresented ? String(localized: "Hide Inspector") : String(localized: "Show Inspector"),
                         systemImage: "sidebar.right"
                     )
                 }
-                .help(isInspectorPresented ? "Hide Inspector (⌥⌘I)" : "Show Inspector (⌥⌘I)")
+                .help(
+                    isInspectorPresented ? String(localized: "Hide Inspector (⌥⌘I)") : String(localized: "Show Inspector (⌥⌘I)")
+                )
             }
 
         }
+    }
+
+    private var browserSheets: some View {
+        browserNavigation
         .focusedSceneValue(
             \.movesMacCommandActions,
             MovesMacCommandActions(
@@ -1749,7 +1760,7 @@ private struct MovesMacBrowser: View {
         ) {
             Button("OK", role: .cancel) { deletionErrorMessage = nil }
         } message: {
-            Text(deletionErrorMessage ?? "The selected timeline data could not be deleted.")
+            Text(deletionErrorMessage ?? String(localized: "The selected timeline data could not be deleted."))
         }
         .popover(isPresented: $isShowingImportQueue) {
             ImportQueueView(coordinator: importCoordinator) { _ in
@@ -1773,7 +1784,7 @@ private struct MovesMacBrowser: View {
                     Label(
                         request.urls.count == 1
                             ? request.urls[0].lastPathComponent
-                            : "\(request.urls.count) items ready to import",
+                            : String(localized: "\(request.urls.count) items ready to import"),
                         systemImage: "doc.badge.arrow.up"
                     )
                     .font(.headline)
@@ -1802,6 +1813,10 @@ private struct MovesMacBrowser: View {
             }
             .frame(minWidth: 520, minHeight: 600)
         }
+    }
+
+    var body: some View {
+        browserSheets
         .fileImporter(
             isPresented: $isShowingFileImporter,
             allowedContentTypes: RouteFileImportContentTypes.allowed,
@@ -1817,9 +1832,9 @@ private struct MovesMacBrowser: View {
         // AppKit's delegate is the reliable native-macOS document-open path. Keep the
         // SwiftUI callback as a fallback for launches SwiftUI routes to the scene.
         .onOpenURL { externalRouteOpenRouter.receive([$0]) }
-        .dropDestination(for: RouteFileDropItem.self) { items, _ in
+        .dropDestination(for: RouteFileDropItem.self, action: { items, _ in
             prepareExternalImport(items.map(\.url), source: .dropped)
-        }
+        }, isTargeted: { _ in })
         .onAppear(perform: consumeExternallyOpenedRouteFiles)
         .onChange(of: externalRouteOpenRouter.revision) { _, _ in
             consumeExternallyOpenedRouteFiles()
@@ -1833,7 +1848,7 @@ private struct MovesMacBrowser: View {
         ) {
             Button("OK", role: .cancel) { importErrorMessage = nil }
         } message: {
-            Text(importErrorMessage ?? "The selected files could not be opened.")
+            Text(importErrorMessage ?? String(localized: "The selected files could not be opened."))
         }
         .fileExporter(
             isPresented: $isExporting,
@@ -1843,9 +1858,9 @@ private struct MovesMacBrowser: View {
         ) { result in
             switch result {
             case .success(let url):
-                exportMessage = "Exported to \(url.lastPathComponent)."
+                exportMessage = String(localized: "Exported to \(url.lastPathComponent).")
             case .failure(let error):
-                exportMessage = "Export failed: \(error.localizedDescription)"
+                exportMessage = String(localized: "Export failed: \(error.localizedDescription)")
             }
             isShowingExportMessage = true
         }
@@ -1878,7 +1893,7 @@ private struct MovesMacBrowser: View {
         switch scope {
         case .selectedDay:
             guard let day = selectedTimelineForExport else {
-                exportMessage = "Select a day before exporting."
+                exportMessage = String(localized: "Select a day before exporting.")
                 isShowingExportMessage = true
                 return
             }
@@ -1896,7 +1911,7 @@ private struct MovesMacBrowser: View {
             includesPlaces: exportIncludesPlaces,
             includesComments: exportIncludesComments
         ) else {
-            exportMessage = "There is no timeline data available for this export."
+            exportMessage = String(localized: "There is no timeline data available for this export.")
             isShowingExportMessage = true
             return
         }
@@ -1957,11 +1972,11 @@ private struct MovesMacBrowser: View {
 
     private func enqueueRouteFiles(_ urls: [URL]) {
         guard !urls.isEmpty else {
-            importErrorMessage = "No route files were selected."
+            importErrorMessage = String(localized: "No route files were selected.")
             return
         }
         guard importCoordinator.enqueueRouteFiles(urls, configuration: importConfiguration) else {
-            importErrorMessage = importCoordinator.lastErrorMessage ?? "The route-file importer is unavailable."
+            importErrorMessage = importCoordinator.lastErrorMessage ?? String(localized: "The route-file importer is unavailable.")
             return
         }
         isShowingImportQueue = true
@@ -1991,8 +2006,8 @@ private struct MovesMacBrowser: View {
         }
         if !batch.failedFileNames.isEmpty {
             importErrorMessage = batch.failedFileNames.count == 1
-                ? "\(batch.failedFileNames[0]) could not be opened."
-                : "\(batch.failedFileNames.count) route files could not be opened."
+                ? String(localized: "\(batch.failedFileNames[0]) could not be opened.")
+                : String(localized: "\(batch.failedFileNames.count) route files could not be opened.")
         }
     }
 
@@ -2019,7 +2034,7 @@ private struct MovesMacBrowser: View {
     }
 
     private var datePickerToolbarTitle: String {
-        selectedTimelineForExport?.dayStart.formatted(.dateTime.month(.abbreviated).day()) ?? "Jump to Date"
+        selectedTimelineForExport?.dayStart.formatted(.dateTime.month(.abbreviated).day()) ?? String(localized: "Jump to Date")
     }
 
     private func jumpToDate(_ date: Date) {
@@ -2097,12 +2112,12 @@ private struct MovesMacBrowser: View {
             } else {
                 Section("Library") {
                     MacSidebarRow(
-                        title: "Imported",
-                        subtitle: "\(importedDataSummary.moveCount) routes · \(importedDataSummary.sampleCount) samples",
+                        title: String(localized: "Imported"),
+                        subtitle: String(localized: "\(importedDataSummary.moveCount) routes · \(importedDataSummary.sampleCount) samples"),
                         systemImage: "arrow.down.to.line.compact"
                     )
                         .tag(MacSelection.imported)
-                    MacSidebarRow(title: "Failed Imports", subtitle: recoverySubtitle, systemImage: "exclamationmark.triangle")
+                    MacSidebarRow(title: String(localized: "Failed Imports"), subtitle: recoverySubtitle, systemImage: "exclamationmark.triangle")
                         .tag(MacSelection.recovery)
                 }
                 Section("Recent") {
@@ -2161,9 +2176,11 @@ private struct MovesMacBrowser: View {
 
     private var recoverySubtitle: String {
         let count = importCoordinator.unresolvedRecoveryCount
-        guard count > 0 else { return "All imports resolved" }
+        guard count > 0 else { return String(localized: "All imports resolved") }
         let missing = importCoordinator.missingInformationCount
-        return missing == count ? "\(count) missing information" : "\(count) unresolved · \(missing) missing information"
+        return missing == count
+            ? String(localized: "\(count) missing information")
+            : String(localized: "\(count) unresolved · \(missing) missing information")
     }
 
     /// `inspector(isPresented:)` alternates writes to its presentation binding during layout on
@@ -2183,9 +2200,9 @@ private struct MovesMacBrowser: View {
 
     private func summary(for timeline: DayTimeline) -> String {
         guard let summary = importedRouteDataSummary.daySummaries[timeline.dayKey] else {
-            return "Calculating in background…"
+            return String(localized: "Calculating in background…")
         }
-        return "\(summary.placeCount) places · \(summary.moveCount) moves · \(summary.sampleCount) samples"
+        return String(localized: "\(summary.placeCount) places · \(summary.moveCount) moves · \(summary.sampleCount) samples")
     }
 
 }
@@ -2221,7 +2238,7 @@ private struct MacWorkspace: View {
 
     var body: some View {
         workspaceContent
-        .navigationTitle(selectedDay?.dayStart.formatted(date: .long, time: .omitted) ?? "History")
+        .navigationTitle(selectedDay?.dayStart.formatted(date: .long, time: .omitted) ?? String(localized: "History"))
         .toolbar { ToolbarItem(placement: .primaryAction) { if !searchText.isEmpty { Text("Filtered").font(.caption).foregroundStyle(.secondary) } } }
     }
 
@@ -2363,7 +2380,9 @@ private struct MacDayWorkspace: View {
                 Divider()
             }
             Menu(
-                selectedMoves.count == 1 ? "Change Transport" : "Change Transport for \(selectedMoves.count) Activities",
+                selectedMoves.count == 1
+                    ? String(localized: "Change Transport")
+                    : String(localized: "Change Transport for \(selectedMoves.count) Activities"),
                 systemImage: "arrow.triangle.branch"
             ) {
                 ForEach(TransportMode.allCases) { mode in
@@ -2449,12 +2468,17 @@ private struct MacDayWorkspace: View {
 
     private var rows: [MacActivityRow] {
         let places = day.places.map { place in
-            let photoSummary = place.photoAssetIDs.isEmpty ? nil : "\(place.photoAssetIDs.count) Apple Photos asset(s)"
-            let metadata = [photoSummary, place.comment ?? "Visit"].compactMap { $0 }.joined(separator: " · ")
-            return MacActivityRow(startTime: place.arrivalDate.formatted(date: .omitted, time: .shortened), title: place.displayTitle, icon: place.photoAssetIDs.isEmpty ? "mappin.and.ellipse" : "photo.on.rectangle.angled", details: place.departureDate.map { "Until \($0.formatted(date: .omitted, time: .shortened))" } ?? "Still here", metadata: metadata, selection: .place(place.id), sortDate: place.arrivalDate)
+            let photoSummary = place.photoAssetIDs.isEmpty
+                ? nil
+                : String(localized: "\(place.photoAssetIDs.count) Apple Photos asset(s)")
+            let metadata = [photoSummary, place.comment ?? String(localized: "Visit")].compactMap { $0 }.joined(separator: " · ")
+            let details = place.departureDate.map {
+                String(localized: "Until \($0.formatted(date: .omitted, time: .shortened))")
+            } ?? String(localized: "Still here")
+            return MacActivityRow(startTime: place.arrivalDate.formatted(date: .omitted, time: .shortened), title: place.displayTitle, icon: place.photoAssetIDs.isEmpty ? "mappin.and.ellipse" : "photo.on.rectangle.angled", details: details, metadata: metadata, selection: .place(place.id), sortDate: place.arrivalDate)
         }
         let moves = day.moves.map { move in
-            MacActivityRow(startTime: move.timelineStartDate.formatted(date: .omitted, time: .shortened), title: move.transportMode.title, icon: move.transportMode.symbolName, details: "\(formatDistance(move.distanceMeters)) · \(formatDuration(move.timelineDuration))", metadata: move.comment ?? "\(move.samples.count) samples", selection: .move(move.id), sortDate: move.timelineStartDate)
+            MacActivityRow(startTime: move.timelineStartDate.formatted(date: .omitted, time: .shortened), title: move.transportMode.title, icon: move.transportMode.symbolName, details: "\(formatDistance(move.distanceMeters)) · \(formatDuration(move.timelineDuration))", metadata: move.comment ?? String(localized: "\(move.samples.count) samples"), selection: .move(move.id), sortDate: move.timelineStartDate)
         }
         return places + moves
     }
@@ -2877,13 +2901,24 @@ private struct MacInspector: View {
                 LabeledContent("Duration", value: formatDuration(move.timelineDuration))
                 LabeledContent("Distance", value: formatDistance(move.distanceMeters))
             }
-            Section("Route") { LabeledContent("Samples", value: move.samples.count.formatted()); LabeledContent("Source", value: move.usesHealthWorkoutRoute ? "Health workout route" : move.usesHighAccuracyRouteTracking ? "Route tracking" : "Location history"); if let start = move.startPlace { LabeledContent("From", value: start.displayTitle) }; if let end = move.endPlace { LabeledContent("To", value: end.displayTitle) } }
+            Section("Route") {
+                LabeledContent("Samples", value: move.samples.count.formatted())
+                LabeledContent("Source", value: routeSource(for: move))
+                if let start = move.startPlace { LabeledContent("From", value: start.displayTitle) }
+                if let end = move.endPlace { LabeledContent("To", value: end.displayTitle) }
+            }
             if let comment = move.comment, !comment.isEmpty { Section("Comment") { Text(comment) } }
             Section("Record") { LabeledContent("ID", value: move.id.uuidString) }
             Section("Actions") {
                 Button("Delete Entry", systemImage: "trash", role: .destructive, action: requestEntryDeletion)
             }
         }
+    }
+
+    private func routeSource(for move: MoveSegment) -> String {
+        if move.usesHealthWorkoutRoute { return String(localized: "Health workout route") }
+        if move.usesHighAccuracyRouteTracking { return String(localized: "Route tracking") }
+        return String(localized: "Location history")
     }
 
     private func setTransportMode(_ mode: TransportMode, for move: MoveSegment) {
@@ -2987,7 +3022,7 @@ private enum MacTimelineExporter {
         switch format {
         case .gpx:
             guard points.count > 1 else { return nil }
-            var xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><gpx version=\"1.1\" creator=\"Moves\" xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><name>\(xmlEscaped(title))</name><type>\(xmlEscaped(move.transportMode.title))</type><trkseg>"
+            var xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><gpx version=\"1.1\" creator=\"Moves\" xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><name>\(xmlEscaped(title))</name><type>\(xmlEscaped(move.transportMode.exportTitle))</type><trkseg>"
             for point in points {
                 xml += "<trkpt lat=\"\(coordinateString(point.latitude))\" lon=\"\(coordinateString(point.longitude))\"><time>\(iso8601.string(from: point.timestamp))</time></trkpt>"
             }

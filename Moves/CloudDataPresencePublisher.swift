@@ -145,11 +145,11 @@ enum MovesTimelineFreshnessState: Equatable {
 
     var title: String {
         switch self {
-        case .unknown: return "Sync status unknown"
-        case .upToDate: return "Timeline is up to date"
-        case .remoteChangesPending: return "New timeline data is waiting for iCloud sync"
-        case .cloudKitImporting: return "Syncing changes from another device…"
-        case .syncError: return "iCloud sync needs attention"
+        case .unknown: return String(localized: "Sync status unknown")
+        case .upToDate: return String(localized: "Timeline is up to date")
+        case .remoteChangesPending: return String(localized: "New timeline data is waiting for iCloud sync")
+        case .cloudKitImporting: return String(localized: "Syncing changes from another device…")
+        case .syncError: return String(localized: "iCloud sync needs attention")
         }
     }
 }

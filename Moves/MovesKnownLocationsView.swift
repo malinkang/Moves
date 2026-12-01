@@ -91,7 +91,7 @@ struct RegularPlacesSettingsView: View {
                                 if let model = resolveVisit(visit.id) { PlaceMapDetailView(place: model) }
                             } label: {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(visit.userLabel ?? "Visit")
+                                    Text(visit.userLabel ?? String(localized: "Visit"))
                                     Text(visit.arrivalDate, format: .dateTime.month().day().year())
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
@@ -258,7 +258,7 @@ struct KnownLocationEditorView: View {
             LazyVStack(spacing: 14) {
                 proximityMap(matchingVisits: matchingVisits)
 
-                SettingsCard(title: knownLocation == nil ? "Create Regular Place" : "Regular Place Settings") {
+                SettingsCard(title: knownLocation == nil ? String(localized: "Create Regular Place") : String(localized: "Regular Place Settings")) {
                     TextField("Location name", text: $draftName)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
@@ -313,7 +313,7 @@ struct KnownLocationEditorView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 }
 
-                SettingsCard(title: "Location Visits") {
+                SettingsCard(title: String(localized: "Location Visits")) {
                     if matchingVisits.isEmpty {
                         Text("No recorded visits fall inside the current proximity circle.")
                             .font(.system(size: 12, weight: .medium, design: .rounded))
@@ -504,7 +504,7 @@ struct KnownLocationEditorView: View {
             if let selectedVisitID = request.selectedVisitID {
                 let didAssign = try await worker.assignSelectedVisit(visitID: selectedVisitID, to: request.location)
                 guard didAssign else {
-                    errorMessage = "This visit’s location accuracy does not fit inside the Regular Place radius. Adjust the center or radius, then retry visit updates."
+                    errorMessage = String(localized: "This visit’s location accuracy does not fit inside the Regular Place radius. Adjust the center or radius, then retry visit updates.")
                     isShowingError = true
                     return
                 }
@@ -512,7 +512,7 @@ struct KnownLocationEditorView: View {
             pendingReconciliation = nil
             dismiss()
         } catch {
-            errorMessage = "The Regular Place was saved, but its visits could not be updated: \(error.localizedDescription)"
+            errorMessage = String(localized: "The Regular Place was saved, but its visits could not be updated: \(error.localizedDescription)")
             isShowingError = true
         }
     }
@@ -545,7 +545,7 @@ struct KnownLocationEditorView: View {
             pendingDeletionID = nil
             dismiss()
         } catch {
-            errorMessage = "The Regular Place was deleted, but related visit classifications could not be updated: \(error.localizedDescription)"
+            errorMessage = String(localized: "The Regular Place was deleted, but related visit classifications could not be updated: \(error.localizedDescription)")
             isShowingError = true
         }
     }

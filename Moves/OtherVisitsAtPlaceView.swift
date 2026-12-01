@@ -258,7 +258,7 @@ private struct OtherVisitRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(visit.userLabel ?? visit.regularPlaceName ?? visit.autoLabel ?? "Visit")
+            Text(visit.userLabel ?? visit.regularPlaceName ?? visit.autoLabel ?? String(localized: "Visit"))
                 .font(.headline)
                 .lineLimit(2)
             HStack(spacing: 8) {
@@ -274,7 +274,7 @@ private struct OtherVisitRow: View {
     }
 
     private var durationText: String {
-        guard let departureDate = visit.departureDate else { return "Duration unavailable" }
+        guard let departureDate = visit.departureDate else { return String(localized: "Duration unavailable") }
         let duration = max(0, departureDate.timeIntervalSince(visit.arrivalDate))
         let formatter = DateComponentsFormatter()
         formatter.allowedUnits = duration >= 3_600 ? [.hour, .minute] : [.minute]
@@ -300,7 +300,7 @@ private struct VisitPlaceByIDView: View {
             PlaceMapDetailView(place: place)
 #else
             VStack(alignment: .leading, spacing: 10) {
-                Text(place.userLabel ?? place.autoLabel ?? place.regularPlaceName ?? "Visit")
+                Text(place.userLabel ?? place.autoLabel ?? place.regularPlaceName ?? String(localized: "Visit"))
                     .font(.title2.weight(.semibold))
                 Text(place.arrivalDate.formatted(date: .complete, time: .shortened))
                 if let departure = place.departureDate {

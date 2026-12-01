@@ -15,8 +15,8 @@ enum MovesStoreOpenMode: String, Codable, Sendable {
     var title: String {
         switch self {
         case .cloudKit: return "CloudKit"
-        case .localFallback: return "Local fallback"
-        case .unknown: return "Unknown"
+        case .localFallback: return String(localized: "Local fallback")
+        case .unknown: return String(localized: "Unknown")
         }
     }
 }

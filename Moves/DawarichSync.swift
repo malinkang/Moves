@@ -24,11 +24,11 @@ enum LocationService: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .dawarich: return "Dawarich"
-        case .reitti: return "Reitti"
-        case .geoPulse: return "GeoPulse"
-        case .ownTracksRecorder: return "OwnTracks Recorder"
-        case .traccar: return "Traccar"
+        case .dawarich: return String(localized: "Dawarich")
+        case .reitti: return String(localized: "Reitti")
+        case .geoPulse: return String(localized: "GeoPulse")
+        case .ownTracksRecorder: return String(localized: "OwnTracks Recorder")
+        case .traccar: return String(localized: "Traccar")
         }
     }
 
@@ -70,26 +70,26 @@ enum LocationService: String, CaseIterable, Identifiable, Codable {
     var setupHelp: String {
         switch self {
         case .dawarich:
-            return "Use the API key from Dawarich Account → API access."
+            return String(localized: "Use the API key from Dawarich Account → API access.")
         case .reitti:
-            return "Use a Reitti API token that is attached to the destination device."
+            return String(localized: "Use a Reitti API token that is attached to the destination device.")
         case .geoPulse:
-            return "Use the username and password from a GeoPulse OwnTracks location source."
+            return String(localized: "Use the username and password from a GeoPulse OwnTracks location source.")
         case .ownTracksRecorder:
-            return "The tracking username and device select the OwnTracks topic. Basic authentication is optional and is commonly provided by a reverse proxy."
+            return String(localized: "The tracking username and device select the OwnTracks topic. Basic authentication is optional and is commonly provided by a reverse proxy.")
         case .traccar:
-            return "Enter the full Traccar OwnTracks protocol URL (normally port 5144) and the device's unique identifier."
+            return String(localized: "Enter the full Traccar OwnTracks protocol URL (normally port 5144) and the device's unique identifier.")
         }
     }
 
     var uploadNote: String {
         switch self {
         case .dawarich:
-            return "Moves sends the route shown on its map for completed moves, plus raw points that are not part of a move. Dawarich deduplicates matching points."
+            return String(localized: "Moves sends the route shown on its map for completed moves, plus raw points that are not part of a move. Dawarich deduplicates matching points.")
         case .reitti, .geoPulse:
-            return "Moves sends mapped routes and unattached raw points through this server's OwnTracks-compatible endpoint."
+            return String(localized: "Moves sends mapped routes and unattached raw points through this server's OwnTracks-compatible endpoint.")
         case .ownTracksRecorder, .traccar:
-            return "Moves sends mapped routes and unattached raw points through the OwnTracks protocol. Repeating a full-history upload may create duplicates, depending on the server."
+            return String(localized: "Moves sends mapped routes and unattached raw points through the OwnTracks protocol. Repeating a full-history upload may create duplicates, depending on the server.")
         }
     }
 }
@@ -102,8 +102,8 @@ enum DawarichServerKind: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .cloud: return "Dawarich Cloud"
-        case .selfHosted: return "Self-hosted"
+        case .cloud: return String(localized: "Dawarich Cloud")
+        case .selfHosted: return String(localized: "Self-hosted")
         }
     }
 }
@@ -188,18 +188,18 @@ enum LocationServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidServerURL(let service):
-            return "Enter a complete \(service.title) server URL, including https://."
+            return String(localized: "Enter a complete \(service.title) server URL, including https://.")
         case .insecureRemoteServer(let service):
-            return "Remote \(service.title) servers must use HTTPS. HTTP is only allowed for local-network hosts."
+            return String(localized: "Remote \(service.title) servers must use HTTPS. HTTP is only allowed for local-network hosts.")
         case .missingCredential(let service, let field):
-            return "Enter the \(field) for \(service.title)."
+            return String(localized: "Enter the \(field) for \(service.title).")
         case .notConfigured(let service):
-            return "Connect to \(service.title) first."
+            return String(localized: "Connect to \(service.title) first.")
         case .keychain(let status):
             let detail = SecCopyErrorMessageString(status, nil) as String? ?? "status \(status)"
-            return "Could not access the saved credentials (\(detail))."
+            return String(localized: "Could not access the saved credentials (\(detail)).")
         case .invalidResponse(let service):
-            return "The server returned an invalid response. Check that this is a \(service.title) endpoint."
+            return String(localized: "The server returned an invalid response. Check that this is a \(service.title) endpoint.")
         case .server(let service, let statusCode, let message):
             if statusCode == 401 || statusCode == 403 {
                 return "\(service.title) rejected the saved credentials."
@@ -731,10 +731,10 @@ final class LocationServiceSyncManager: ObservableObject {
     }
 
     func connectionSummary(for service: LocationService) -> String {
-        guard state(for: service).isConfigured else { return "Not connected" }
+        guard state(for: service).isConfigured else { return String(localized: "Not connected") }
         if service == .dawarich,
            connectionInput(for: service).dawarichServerKind == .cloud {
-            return "Dawarich Cloud"
+            return String(localized: "Dawarich Cloud")
         }
         return currentConfiguration(for: service)?.baseURL.host ?? "Connected"
     }
@@ -1284,7 +1284,7 @@ struct LocationServiceSettingsView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Server") {
+                SettingsCard(title: String(localized: "Server")) {
                     serverFields
                     credentialFields
 
@@ -1311,7 +1311,7 @@ struct LocationServiceSettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                SettingsCard(title: "Uploads") {
+                SettingsCard(title: String(localized: "Uploads")) {
                     Toggle(
                         "Automatically upload new points",
                         isOn: Binding(
@@ -1358,7 +1358,7 @@ struct LocationServiceSettingsView: View {
                 }
 
                 if state.isConfigured {
-                    SettingsCard(title: "Connection") {
+                    SettingsCard(title: String(localized: "Connection")) {
                         Button(role: .destructive) { isShowingDisconnectConfirmation = true } label: {
                             Label("Disconnect \(service.title)", systemImage: "link.badge.minus")
                                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -92,7 +92,7 @@ enum MovesHelpTopic: String, CaseIterable, Identifiable, Hashable {
                     "Location tracking happens on iPhone. The Mac app is for browsing, managing, importing, and exporting timeline data; it does not record your location."
                 ]),
                 .init("First steps", bullets: [
-                    "On iPhone, allow the location access requested by Moves if you want background visit recording. Keep Background App Refresh and Location Services available to iOS.",
+                    "On iPhone, set Moves’ Location access to Always in the system Settings to record visits in the background. Keep Background App Refresh and Location Services enabled.",
                     "Open the timeline and select a day to inspect its places and moves. New or sparse location observations may take time to appear.",
                     "Open Settings to configure Regular Places, tracking, integrations, import, and export. iCloud sync is separate from location recording."
                 ]),

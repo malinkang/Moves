@@ -1555,40 +1555,40 @@ final class MovesLocationCaptureManager: NSObject, ObservableObject, LocationCap
 
     var trackingStatusText: String {
         if isDemoMode {
-            return "Simulator demo mode"
+            return String(localized: "Simulator demo mode")
         }
 
         if isTemporaryRouteTrackingActive {
             switch authorizationStatus {
             case .authorizedAlways, .authorizedWhenInUse:
-                return "Real route tracking on"
+                return String(localized: "Real route tracking on")
             case .notDetermined:
-                return "Real route tracking waiting for permission"
+                return String(localized: "Real route tracking waiting for permission")
             case .denied, .restricted:
-                return "Real route tracking paused"
+                return String(localized: "Real route tracking paused")
             @unknown default:
-                return "Real route tracking on"
+                return String(localized: "Real route tracking on")
             }
         }
 
         switch authorizationStatus {
         case .authorizedAlways:
             if isMonitoring {
-                return "Tracking in background"
+                return String(localized: "Tracking in background")
             }
-            return isBackgroundLocationListeningEnabled ? "Ready" : "Background listening off"
+            return isBackgroundLocationListeningEnabled ? String(localized: "Ready") : String(localized: "Background listening off")
         case .authorizedWhenInUse:
             return isBackgroundLocationListeningEnabled
-                ? "Tracking only while app is active"
-                : "Background listening off"
+                ? String(localized: "Tracking only while app is active")
+                : String(localized: "Background listening off")
         case .denied:
-            return "Location access denied"
+            return String(localized: "Location access denied")
         case .restricted:
-            return "Location access restricted"
+            return String(localized: "Location access restricted")
         case .notDetermined:
-            return "Waiting for location permission"
+            return String(localized: "Waiting for location permission")
         @unknown default:
-            return "Unknown location state"
+            return String(localized: "Unknown location state")
         }
     }
 
@@ -1760,9 +1760,9 @@ final class MovesLocationCaptureManager: NSObject, ObservableObject, LocationCap
             pendingPreciseCaptureAuthorization = true
             manager.requestWhenInUseAuthorization()
         case .restricted, .denied:
-            lastErrorMessage = "Allow location access in Settings to record a location sample."
+            lastErrorMessage = String(localized: "Allow location access in Settings to record a location sample.")
         @unknown default:
-            lastErrorMessage = "Location access is unavailable."
+            lastErrorMessage = String(localized: "Location access is unavailable.")
         }
     }
 
@@ -1971,7 +1971,7 @@ final class MovesLocationCaptureManager: NSObject, ObservableObject, LocationCap
             pendingTemporaryRouteTrackingDuration = nil
             if pendingPreciseCaptureAuthorization {
                 pendingPreciseCaptureAuthorization = false
-                lastErrorMessage = "Allow location access in Settings to record a location sample."
+                lastErrorMessage = String(localized: "Allow location access in Settings to record a location sample.")
             }
             stop()
         @unknown default:
@@ -2396,8 +2396,8 @@ final class MovesLocationCaptureManager: NSObject, ObservableObject, LocationCap
 
             let center = UNUserNotificationCenter.current()
             let content = UNMutableNotificationContent()
-            content.title = "Real route tracking stopped"
-            content.body = "Moves switched back to lower-power tracking."
+            content.title = String(localized: "Real route tracking stopped")
+            content.body = String(localized: "Moves switched back to lower-power tracking.")
             content.sound = .default
 
             let interval = max(endsAt.timeIntervalSinceNow, 1)
@@ -2436,8 +2436,8 @@ final class MovesLocationCaptureManager: NSObject, ObservableObject, LocationCap
 
             let center = UNUserNotificationCenter.current()
             let content = UNMutableNotificationContent()
-            content.title = "Real route tracking stopped"
-            content.body = "Moves switched back to lower-power tracking."
+            content.title = String(localized: "Real route tracking stopped")
+            content.body = String(localized: "Moves switched back to lower-power tracking.")
             content.sound = .default
 
             let request = UNNotificationRequest(
@@ -2520,7 +2520,7 @@ extension MovesLocationCaptureManager: @preconcurrency CLLocationManagerDelegate
                 .map { [$0] } ?? []
             finishPreciseLocationSampleRequest()
             if capturedLocations.isEmpty {
-                lastErrorMessage = "No usable location fix was returned. Try again in a moment."
+                lastErrorMessage = String(localized: "No usable location fix was returned. Try again in a moment.")
             }
         } else if source == .timelineOpen {
             let requestedAt = timelineRefreshRequestedAt ?? .now
@@ -2576,7 +2576,7 @@ extension MovesLocationCaptureManager: @preconcurrency CLLocationManagerDelegate
                pendingOneShotLocationSource == .manualPreciseCapture {
                 pendingOneShotLocationSource = nil
                 finishPreciseLocationSampleRequest()
-                lastErrorMessage = "No usable location fix was returned. Try again in a moment."
+                lastErrorMessage = String(localized: "No usable location fix was returned. Try again in a moment.")
             }
             return
         }

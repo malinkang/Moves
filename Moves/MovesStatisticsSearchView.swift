@@ -540,22 +540,22 @@ struct MovesStatisticsSearchView: View {
 
         return ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Recorded History") {
+                SettingsCard(title: String(localized: "Recorded History")) {
                     HStack(spacing: 10) {
                         StatisticsMetricWithIcon(
-                            title: "Visits",
+                            title: String(localized: "Visits"),
                             value: records.recordedVisitCount > 0 ? records.recordedVisitCount.formatted() : snapshot.visits.count.formatted(),
                             systemImage: "mappin.and.ellipse",
                             tint: MovesPalette.place
                         )
                         StatisticsMetricWithIcon(
-                            title: "Places",
+                            title: String(localized: "Places"),
                             value: records.recordedPlaceCount > 0 ? records.recordedPlaceCount.formatted() : snapshot.locations.count.formatted(),
                             systemImage: "globe.europe.africa.fill",
                             tint: MovesPalette.place
                         )
                         StatisticsMetricWithIcon(
-                            title: "Moves",
+                            title: String(localized: "Moves"),
                             value: records.recordedMoveCount > 0 ? records.recordedMoveCount.formatted() : snapshot.moves.count.formatted(),
                             systemImage: "point.topleft.down.to.point.bottomright.curvepath",
                             tint: MovesPalette.move
@@ -563,7 +563,7 @@ struct MovesStatisticsSearchView: View {
                     }
                 }
 
-                SettingsCard(title: "Notable Records") {
+                SettingsCard(title: String(localized: "Notable Records")) {
                     LazyVGrid(
                         columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
                         spacing: 10
@@ -571,7 +571,7 @@ struct MovesStatisticsSearchView: View {
                         recordCard(
                             summary: records.maximumElevation,
                             kind: .maximumElevation,
-                            title: "Maximum Elevation",
+                            title: String(localized: "Maximum Elevation"),
                             value: records.maximumElevation.flatMap { $0.maximumElevationMeters }.map(MovesStatisticsFormatting.elevation) ?? "—",
                             detail: records.maximumElevation?.maximumElevationTimestamp?.formatted(date: .abbreviated, time: .shortened) ?? "No cached elevation yet",
                             systemImage: "mountain.2.fill",
@@ -581,7 +581,7 @@ struct MovesStatisticsSearchView: View {
                         recordCard(
                             summary: records.longestTravelDay,
                             kind: .longestTravelDay,
-                            title: "Longest Travel Day",
+                            title: String(localized: "Longest Travel Day"),
                             value: records.longestTravelDay.map { MovesStatisticsFormatting.distance($0.totalDistanceMeters) } ?? "—",
                             detail: records.longestTravelDay.map { $0.dayStart.formatted(date: .abbreviated, time: .omitted) } ?? "No travel day yet",
                             systemImage: "figure.walk.motion",
@@ -591,7 +591,7 @@ struct MovesStatisticsSearchView: View {
                         recordCard(
                             summary: records.longestSingleStay,
                             kind: .longestSingleStay,
-                            title: "Longest Single Stay",
+                            title: String(localized: "Longest Single Stay"),
                             value: records.longestSingleStay.flatMap { $0.longestStayDuration }.map(MovesStatisticsFormatting.duration) ?? "—",
                             detail: records.longestSingleStay.flatMap { $0.longestStayStart }.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "No completed stay yet",
                             systemImage: "house.fill",
@@ -599,16 +599,16 @@ struct MovesStatisticsSearchView: View {
                         )
 
                         StatisticsRecordCard(
-                            title: "Activity Streak",
+                            title: String(localized: "Activity Streak"),
                             value: records.activityStreakDays > 0 ? "\(records.activityStreakDays) days" : "—",
-                            detail: "Consecutive days with recorded activity",
+                            detail: String(localized: "Consecutive days with recorded activity"),
                             systemImage: "flame.fill",
                             tint: .orange
                         )
                     }
                 }
 
-                SettingsCard(title: "Most Visited Locations") {
+                SettingsCard(title: String(localized: "Most Visited Locations")) {
                     if isLoadingSnapshot {
                         ProgressView("Loading visit history…")
                             .frame(maxWidth: .infinity, minHeight: 150)
@@ -645,15 +645,15 @@ struct MovesStatisticsSearchView: View {
     private var createShareView: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Create") {
+                SettingsCard(title: String(localized: "Create")) {
                     NavigationLink {
                         MovesHistoryMapView(
                             initialDate: initialDate
                         )
                     } label: {
                         createShareRow(
-                            title: "History Map",
-                            detail: "Explore every route and visit, then share the exact map framing.",
+                            title: String(localized: "History Map"),
+                            detail: String(localized: "Explore every route and visit, then share the exact map framing."),
                             symbol: "map",
                             tint: MovesPalette.place
                         )
@@ -671,8 +671,8 @@ struct MovesStatisticsSearchView: View {
                         )
                     } label: {
                         createShareRow(
-                            title: "Share Image Studio",
-                            detail: "Build visual summaries, maps, and a calendar from a selected period.",
+                            title: String(localized: "Share Image Studio"),
+                            detail: String(localized: "Build visual summaries, maps, and a calendar from a selected period."),
                             symbol: "photo.stack",
                             tint: MovesPalette.move
                         )
@@ -681,7 +681,7 @@ struct MovesStatisticsSearchView: View {
                     .disabled(isLoadingSnapshot || (snapshot.visits.isEmpty && snapshot.moves.isEmpty))
                 }
 
-                SettingsCard(title: "Share") {
+                SettingsCard(title: String(localized: "Share")) {
                     Label("Share Image Studio keeps the familiar image picker and multi-select share sheet.", systemImage: "square.and.arrow.up")
                         .font(.system(size: 14, weight: .medium, design: .rounded))
                         .foregroundStyle(.secondary)
@@ -691,7 +691,7 @@ struct MovesStatisticsSearchView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                SettingsCard(title: "Choose a Starting Date") {
+                SettingsCard(title: String(localized: "Choose a Starting Date")) {
                     Text("Both tools open at \(initialDate, format: .dateTime.day().month(.abbreviated).year()). Choose another day or period inside the tool whenever you need it.")
                         .font(.system(size: 14, weight: .medium, design: .rounded))
                         .foregroundStyle(.secondary)
@@ -783,7 +783,7 @@ struct MovesStatisticsSearchView: View {
         return ScrollView {
             LazyVStack(spacing: 14) {
                 if visitSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    SettingsCard(title: "Search Visits") {
+                    SettingsCard(title: String(localized: "Search Visits")) {
                         Label("Search by place, note, or date", systemImage: "magnifyingglass")
                             .foregroundStyle(.secondary)
                         Text("Try a location such as Hamburg, a note, or a date from your history.")
@@ -795,7 +795,7 @@ struct MovesStatisticsSearchView: View {
                         .panelSurface()
                 } else {
                     if !locations.isEmpty {
-                        SettingsCard(title: "Locations") {
+                        SettingsCard(title: String(localized: "Locations")) {
                             ForEach(locations.prefix(20)) { location in
                                 NavigationLink {
                                     KnownLocationEditorView(
@@ -811,7 +811,7 @@ struct MovesStatisticsSearchView: View {
                     }
 
                     if !visits.isEmpty {
-                        SettingsCard(title: "Visits") {
+                        SettingsCard(title: String(localized: "Visits")) {
                             ForEach(visits.prefix(250)) { visit in
                                 NavigationLink {
                                     PlaceMapDetailView(place: visit)
@@ -833,9 +833,9 @@ struct MovesStatisticsSearchView: View {
     private var connectionsView: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Find a Connection") {
+                SettingsCard(title: String(localized: "Find a Connection")) {
                     ConnectionEndpointButton(
-                        title: "From",
+                        title: String(localized: "From"),
                         value: locationTitle(for: originKey),
                         systemImage: "circle.fill"
                     ) {
@@ -843,7 +843,7 @@ struct MovesStatisticsSearchView: View {
                     }
 
                     ConnectionEndpointButton(
-                        title: "To",
+                        title: String(localized: "To"),
                         value: locationTitle(for: destinationKey),
                         systemImage: "mappin.circle.fill"
                     ) {
@@ -941,7 +941,7 @@ struct MovesStatisticsSearchView: View {
                 .panelSurface()
             } else {
                 if journeys.isEmpty {
-                    SettingsCard(title: "Journey Times") {
+                    SettingsCard(title: String(localized: "Journey Times")) {
                         Label("All matching journeys are excluded", systemImage: "chart.bar.xaxis")
                             .foregroundStyle(.secondary)
                         Text("Include a journey below to use it in the minimum, average, and maximum calculations again.")
@@ -949,26 +949,26 @@ struct MovesStatisticsSearchView: View {
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    SettingsCard(title: "Journey Times") {
+                    SettingsCard(title: String(localized: "Journey Times")) {
                         Text("\(journeys.count) included journey\(journeys.count == 1 ? "" : "s")")
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
                             .foregroundStyle(.secondary)
 
                         HStack(spacing: 10) {
                             if let minimumJourney = statistics.minimumJourney {
-                                JourneyStatisticLink(title: "Minimum", journey: minimumJourney)
+                                JourneyStatisticLink(title: String(localized: "Minimum"), journey: minimumJourney)
                             }
                             StatisticsMetric(
-                                title: "Average",
+                                title: String(localized: "Average"),
                                 value: MovesStatisticsFormatting.duration(statistics.averageDuration)
                             )
                             if let maximumJourney = statistics.maximumJourney {
-                                JourneyStatisticLink(title: "Maximum", journey: maximumJourney)
+                                JourneyStatisticLink(title: String(localized: "Maximum"), journey: maximumJourney)
                             }
                         }
                     }
 
-                    SettingsCard(title: "Matching Journeys") {
+                    SettingsCard(title: String(localized: "Matching Journeys")) {
                         ForEach(journeys) { journey in
                             NavigationLink {
                                 ConnectionJourneyDetailView(journey: journey)
@@ -981,7 +981,7 @@ struct MovesStatisticsSearchView: View {
                 }
 
                 if !excludedJourneys.isEmpty {
-                    SettingsCard(title: "Excluded Journeys") {
+                    SettingsCard(title: String(localized: "Excluded Journeys")) {
                         Text("These journeys remain in your timeline but do not affect commute statistics.")
                             .font(.system(size: 12, weight: .medium, design: .rounded))
                             .foregroundStyle(.secondary)
@@ -998,7 +998,7 @@ struct MovesStatisticsSearchView: View {
                 }
             }
         } else {
-            SettingsCard(title: "Connection Search") {
+            SettingsCard(title: String(localized: "Connection Search")) {
                 Label("Choose two different locations", systemImage: "arrow.triangle.branch")
                     .foregroundStyle(.secondary)
                 Text("You will see when you traveled between them, plus minimum, average, and maximum journey times.")
@@ -1018,10 +1018,10 @@ struct MovesStatisticsSearchView: View {
         let homeNames = ["home", "zuhause"]
         let workNames = ["work", "office", "arbeit", "büro"]
         originKey = snapshot.locations.first { location in
-            homeNames.contains { location.title.localizedCaseInsensitiveContains($0) }
+            location.title == "家" || homeNames.contains { location.title.localizedCaseInsensitiveContains($0) }
         }?.id
         destinationKey = snapshot.locations.first { location in
-            workNames.contains { location.title.localizedCaseInsensitiveContains($0) }
+            location.title == "公司" || location.title == "办公室" || workNames.contains { location.title.localizedCaseInsensitiveContains($0) }
         }?.id
     }
 }
@@ -1154,9 +1154,9 @@ private struct StatisticsRecordDetailView: View {
 
     private var title: String {
         switch kind {
-        case .maximumElevation: return "Maximum Elevation"
-        case .longestTravelDay: return "Longest Travel Day"
-        case .longestSingleStay: return "Longest Single Stay"
+        case .maximumElevation: return String(localized: "Maximum Elevation")
+        case .longestTravelDay: return String(localized: "Longest Travel Day")
+        case .longestSingleStay: return String(localized: "Longest Single Stay")
         }
     }
 
@@ -1327,7 +1327,7 @@ private struct ConnectionEndpointButton: View {
                     Text(title)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                    Text(value ?? "Choose location")
+                    Text(value ?? String(localized: "Choose location"))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundStyle(value == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                 }
@@ -1449,20 +1449,20 @@ private struct ConnectionJourneyDetailView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Journey") {
+                SettingsCard(title: String(localized: "Journey")) {
                     Text("\(journey.originTitle) → \(journey.destinationTitle)")
                         .font(.system(size: 18, weight: .bold, design: .rounded))
                     Text(journey.startDate.formatted(date: .complete, time: .shortened))
                         .foregroundStyle(.secondary)
 
                     HStack(spacing: 10) {
-                        StatisticsMetric(title: "Time", value: MovesStatisticsFormatting.duration(journey.duration))
-                        StatisticsMetric(title: "Distance", value: MovesStatisticsFormatting.distance(journey.distanceMeters))
-                        StatisticsMetric(title: "Legs", value: journey.legs.count.formatted())
+                        StatisticsMetric(title: String(localized: "Time"), value: MovesStatisticsFormatting.duration(journey.duration))
+                        StatisticsMetric(title: String(localized: "Distance"), value: MovesStatisticsFormatting.distance(journey.distanceMeters))
+                        StatisticsMetric(title: String(localized: "Legs"), value: journey.legs.count.formatted())
                     }
                 }
 
-                SettingsCard(title: "Route Legs") {
+                SettingsCard(title: String(localized: "Route Legs")) {
                     ForEach(journey.legs) { leg in
                         NavigationLink {
                             MoveMapDetailView(segment: leg)
@@ -1490,7 +1490,7 @@ private struct ConnectionJourneyDetailView: View {
                     }
                 }
 
-                SettingsCard(title: "Statistics") {
+                SettingsCard(title: String(localized: "Statistics")) {
                     if isExcluded {
                         Label("Excluded from commute calculations", systemImage: "chart.bar.xaxis")
                             .foregroundStyle(.secondary)
@@ -1565,7 +1565,7 @@ enum MovesStatisticsFormatting {
 
     static func visitInterval(_ place: VisitPlace) -> String {
         let arrival = place.arrivalDate.formatted(date: .abbreviated, time: .shortened)
-        guard let departure = place.departureDate else { return "Since \(arrival)" }
+        guard let departure = place.departureDate else { return String(localized: "Since \(arrival)") }
         return "\(arrival) · \(duration(departure.timeIntervalSince(place.arrivalDate)))"
     }
 }

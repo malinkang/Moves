@@ -497,20 +497,20 @@ private struct MovesStoreOpenFailureView: View {
 
     private var dispositionTitle: String {
         switch failure.disposition {
-        case .retryable: return "Retryable"
-        case .persistent: return "Needs attention"
-        case .unknown: return "Unknown"
+        case .retryable: return String(localized: "Retryable")
+        case .persistent: return String(localized: "Needs attention")
+        case .unknown: return String(localized: "Unknown")
         }
     }
 
     private var recoveryGuidance: String {
         switch failure.disposition {
         case .retryable:
-            return "Check your network connection and iCloud account, then try again. Your local files have not been changed."
+            return String(localized: "Check your network connection and iCloud account, then try again. Your local files have not been changed.")
         case .persistent:
-            return "Restart Moves after checking for app and system updates. If this continues, copy the diagnostics before contacting support."
+            return String(localized: "Restart Moves after checking for app and system updates. If this continues, copy the diagnostics before contacting support.")
         case .unknown:
-            return "Try again once. If the problem continues, copy the diagnostics before contacting support."
+            return String(localized: "Try again once. If the problem continues, copy the diagnostics before contacting support.")
         }
     }
 }

@@ -83,7 +83,7 @@ struct AppIconPickerSection: View {
 
     var body: some View {
         if store.isSupported {
-            SettingsCard(title: "App Icon") {
+            SettingsCard(title: String(localized: "App Icon")) {
                 NavigationLink {
                     AppIconPickerView(store: store)
                 } label: {

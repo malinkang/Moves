@@ -186,6 +186,13 @@
 		F60000014000000100000033 /* PhotosIntegrationDebug.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60000014000000100000034 /* PhotosIntegrationDebug.swift */; };
 		F60000014000000100000035 /* FlightMatching.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60000014000000100000036 /* FlightMatching.swift */; };
 		F70000014000000100000001 /* RegularPlacesWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70000014000000100000000 /* RegularPlacesWorker.swift */; };
+		DF03F20F1E684A04A030A9EF /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6832508BDBF347D6A94D7841 /* AppShortcuts.xcstrings */; };
+		3AD289BBD361007C90743DBC /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A9ADD262D90A4733C1177491 /* InfoPlist.xcstrings */; };
+		5B8FA5661D69A502AD791F8A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 48E2BF8B2F9958A3004B7600 /* Localizable.xcstrings */; };
+		704304C180646FC566045499 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 10534DC4DBF5CE2C5C645919 /* InfoPlist.xcstrings */; };
+		D981240DAF1747118FA947CF /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 48E2BF8B2F9958A3004B7600 /* Localizable.xcstrings */; };
+		41B1423410E005E3EFC01726 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 48E2BF8B2F9958A3004B7600 /* Localizable.xcstrings */; };
+		B484DB70BC254A8CEBBB2D8E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 48E2BF8B2F9958A3004B7600 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -452,6 +459,9 @@
 		F60000014000000100000034 /* PhotosIntegrationDebug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosIntegrationDebug.swift; sourceTree = "<group>"; };
 		F60000014000000100000036 /* FlightMatching.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightMatching.swift; sourceTree = "<group>"; };
 		F70000014000000100000000 /* RegularPlacesWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularPlacesWorker.swift; sourceTree = "<group>"; };
+		6832508BDBF347D6A94D7841 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
+		A9ADD262D90A4733C1177491 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "InfoPlist.xcstrings"; sourceTree = "<group>"; };
+		10534DC4DBF5CE2C5C645919 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Moves Watch App/InfoPlist.xcstrings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -524,6 +534,7 @@
 		489A76282C4FC6F300F43B69 = {
 			isa = PBXGroup;
 			children = (
+				10534DC4DBF5CE2C5C645919 /* InfoPlist.xcstrings */,
 				489A76332C4FC6F300F43B69 /* Moves */,
 				F10000013100000100000004 /* Mac */,
 				A20000012FA000010000001D /* Moves Watch App */,
@@ -624,6 +635,8 @@
 				489A763A2C4FC6F500F43B69 /* Assets.xcassets */,
 				489A763C2C4FC6F500F43B69 /* Preview Content */,
 				48E2BF8B2F9958A3004B7600 /* Localizable.xcstrings */,
+				6832508BDBF347D6A94D7841 /* AppShortcuts.xcstrings */,
+				A9ADD262D90A4733C1177491 /* InfoPlist.xcstrings */,
 				B50000013050000100000001 /* LaunchScreen.storyboard */,
 				2FD1F14D125105528B9C0872 /* RegularPlaceQueryWorker.swift */,
 				12385AFA0A4838B03CF27C15 /* OtherVisitsAtPlaceView.swift */,
@@ -987,6 +1000,7 @@
 			knownRegions = (
 				en,
 				Base,
+				"zh-Hans",
 			);
 			mainGroup = 489A76282C4FC6F300F43B69;
 			packageReferences = (
@@ -1016,6 +1030,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B484DB70BC254A8CEBBB2D8E /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1030,6 +1045,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3AD289BBD361007C90743DBC /* InfoPlist.xcstrings in Resources */,
 				48F92490305AB31F0011EEA3 /* berg.icon in Resources */,
 				48F91E06305A743F0011EEA3 /* IBM.icon in Resources */,
 				48F9248C305AAF070011EEA3 /* montblanc.icon in Resources */,
@@ -1073,6 +1089,7 @@
 				48F92465305A78450011EEA3 /* Mac.icon in Resources */,
 				48F925F6305B073A0011EEA3 /* M-stadt.icon in Resources */,
 				48F92466305A78450011EEA3 /* mclaren.icon in Resources */,
+				DF03F20F1E684A04A030A9EF /* AppShortcuts.xcstrings in Resources */,
 				48E2BF8C2F9958A3004B7600 /* Localizable.xcstrings in Resources */,
 				F60000014000000100000023 /* ExplorationCountryBoundaries.json in Resources */,
 				F60000014000000100000029 /* ExplorationAdministrativeBoundaries.json in Resources */,
@@ -1098,6 +1115,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5B8FA5661D69A502AD791F8A /* Localizable.xcstrings in Resources */,
+				704304C180646FC566045499 /* InfoPlist.xcstrings in Resources */,
 				48F58C362FBB0F200027EE58 /* Assets.xcassets in Resources */,
 				48F58A842FBAF2BA0027EE58 /* AppIcon.icon in Resources */,
 			);
@@ -1107,6 +1126,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D981240DAF1747118FA947CF /* Localizable.xcstrings in Resources */,
 				48F58C372FBB0F200027EE58 /* Assets.xcassets in Resources */,
 				48F58A852FBAF2BA0027EE58 /* AppIcon.icon in Resources */,
 			);
@@ -1116,6 +1136,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				41B1423410E005E3EFC01726 /* Localizable.xcstrings in Resources */,
 				48F58C382FBB0F200027EE58 /* Assets.xcassets in Resources */,
 				48F58A862FBAF2BA0027EE58 /* AppIcon.icon in Resources */,
 			);

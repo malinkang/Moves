@@ -73,15 +73,20 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
     }
 
     private static func drawMetadata(fileName: String, format: String, summary: RoutePreviewSummary, usesRouteOnlyBackground: Bool, in context: CGContext) {
-        let title = "Moves Route Preview"
+        let title = String(localized: "Moves Route Preview")
+        let distance = Measurement(value: summary.distanceMeters, unit: UnitLength.meters)
+            .formatted(.measurement(width: .abbreviated))
+        let start = summary.startDate?.formatted(date: .abbreviated, time: .shortened) ?? ""
+        let end = summary.endDate?.formatted(date: .abbreviated, time: .shortened) ?? ""
+        let trackCount = summary.trackCount > 1 ? String(localized: "  •  Tracks: \(summary.trackCount)") : ""
         let details = [
             fileName,
-            "Format: \(format.uppercased())",
-            "Distance: \(Measurement(value: summary.distanceMeters, unit: UnitLength.meters).formatted(.measurement(width: .abbreviated)))",
-            "Points: \(summary.pointCount)" + (summary.trackCount > 1 ? "  •  Tracks: \(summary.trackCount)" : ""),
-            summary.hasOriginalTimestamps ? "Recorded: \(summary.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "") – \(summary.endDate?.formatted(date: .abbreviated, time: .shortened) ?? "")" : "Recorded timestamps unavailable",
-            summary.minimumElevation.map { "Elevation: \(Int($0.rounded()))–\(Int((summary.maximumElevation ?? $0).rounded())) m" } ?? "",
-            usesRouteOnlyBackground ? "Open in Moves for the full Apple Maps background" : ""
+            String(localized: "Format: \(format.uppercased())"),
+            String(localized: "Distance: \(distance)"),
+            String(localized: "Points: \(summary.pointCount)") + trackCount,
+            summary.hasOriginalTimestamps ? String(localized: "Recorded: \(start) – \(end)") : String(localized: "Recorded timestamps unavailable"),
+            summary.minimumElevation.map { String(localized: "Elevation: \(Int($0.rounded()))–\(Int((summary.maximumElevation ?? $0).rounded())) m") } ?? "",
+            usesRouteOnlyBackground ? String(localized: "Open in Moves for the full Apple Maps background") : ""
         ].filter { !$0.isEmpty }
         drawText(title, at: CGPoint(x: 24, y: 112), size: 22, bold: true, in: context)
         for (index, line) in details.enumerated() {

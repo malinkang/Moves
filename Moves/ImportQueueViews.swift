@@ -55,11 +55,16 @@ struct ImportQueueToolbarButton: View {
 
     private var queueAccessibilityValue: String {
         let count = coordinator.snapshot.unfinishedJobs.count
-        guard count > 0 else { return "No active imports" }
+        guard count > 0 else { return String(localized: "No active imports") }
         if let progress = coordinator.snapshot.aggregateProgress {
-            return "\(count) active import\(count == 1 ? "" : "s"), \(progress.formatted(.percent.precision(.fractionLength(0))))"
+            let progressText = progress.formatted(.percent.precision(.fractionLength(0)))
+            return count == 1
+                ? String(localized: "1 active import, \(progressText)")
+                : String(localized: "\(count) active imports, \(progressText)")
         }
-        return "\(count) active import\(count == 1 ? "" : "s")"
+        return count == 1
+            ? String(localized: "1 active import")
+            : String(localized: "\(count) active imports")
     }
 }
 
@@ -214,7 +219,7 @@ struct ImportQueueView: View {
             ) {
                 Button("OK", role: .cancel) { importErrorMessage = nil }
             } message: {
-                Text(importErrorMessage ?? "The selected files could not be opened.")
+                Text(importErrorMessage ?? String(localized: "The selected files could not be opened."))
             }
         }
     }
@@ -303,12 +308,12 @@ private struct ImportQueueJobRow: View {
     private var statusText: String {
         if let phase = job.phase { return phase.title }
         switch job.state {
-        case .queued: return "Queued"
-        case .paused: return "Paused"
-        case .completed: return "Completed"
-        case .failed: return "Failed"
-        case .cancelled: return "Cancelled"
-        case .needsInformation: return "Needs information"
+        case .queued: return String(localized: "Queued")
+        case .paused: return String(localized: "Paused")
+        case .completed: return String(localized: "Completed")
+        case .failed: return String(localized: "Failed")
+        case .cancelled: return String(localized: "Cancelled")
+        case .needsInformation: return String(localized: "Needs information")
         default: return job.state.rawValue.capitalized
         }
     }
@@ -329,10 +334,10 @@ private struct ImportQueueJobRow: View {
 private extension ImportJobPhase {
     var title: String {
         switch self {
-        case .acquiring: "Preparing files"
-        case .parsing: "Parsing routes"
-        case .importing: "Importing route data"
-        case .postProcessing: "Finishing import"
+        case .acquiring: String(localized: "Preparing files")
+        case .parsing: String(localized: "Parsing routes")
+        case .importing: String(localized: "Importing route data")
+        case .postProcessing: String(localized: "Finishing import")
         }
     }
 }

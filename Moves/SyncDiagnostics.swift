@@ -217,17 +217,17 @@ enum CloudKitFailureAnalysis {
             $0.error.domain == CKErrorDomain
                 && CKError.Code(rawValue: $0.error.code) == .serverRejectedRequest
         }) {
-            return "Verify and deploy the required schema in the CloudKit Production environment before releasing."
+            return String(localized: "Verify and deploy the required schema in the CloudKit Production environment before releasing.")
         }
         if findings.contains(where: {
             $0.error.domain == CKErrorDomain
                 && CKError.Code(rawValue: $0.error.code) == .notAuthenticated
         }) {
-            return "Check iCloud sign-in and that iCloud Drive is enabled, then retry."
+            return String(localized: "Check iCloud sign-in and that iCloud Drive is enabled, then retry.")
         }
         switch disposition {
-        case .retryable: return "Retry after the connection or CloudKit service recovers."
-        case .persistent: return "Review the CloudKit account, quota, permissions, and deployed schema."
+        case .retryable: return String(localized: "Retry after the connection or CloudKit service recovers.")
+        case .persistent: return String(localized: "Review the CloudKit account, quota, permissions, and deployed schema.")
         case .unknown: return nil
         }
     }
@@ -330,9 +330,9 @@ final class MovesSyncDiagnostics: ObservableObject {
 
         var title: String {
             switch self {
-            case .retryable: return "Retryable"
-            case .persistent: return "Needs attention"
-            case .unknown: return "Unknown"
+            case .retryable: return String(localized: "Retryable")
+            case .persistent: return String(localized: "Needs attention")
+            case .unknown: return String(localized: "Unknown")
             }
         }
     }

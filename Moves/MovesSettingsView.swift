@@ -98,8 +98,8 @@ struct MovesSettingsView: View {
                         )
                     } label: {
                         SettingsMenuRow(
-                            title: "Appearance",
-                            subtitle: "Route display, map markers, and app icon",
+                            title: String(localized: "Appearance"),
+                            subtitle: String(localized: "Route display, map markers, and app icon"),
                             systemImage: "paintpalette.fill",
                             tint: .blue
                         )
@@ -120,8 +120,8 @@ struct MovesSettingsView: View {
                         RegularPlacesSettingsView()
                     } label: {
                         SettingsMenuRow(
-                            title: "Regular Places",
-                            subtitle: "Manage Home, Work, and other recognized areas",
+                            title: String(localized: "Regular Places"),
+                            subtitle: String(localized: "Manage Home, Work, and other recognized areas"),
                             systemImage: "mappin.and.ellipse",
                             tint: MovesPalette.place,
                             status: nil
@@ -135,13 +135,13 @@ struct MovesSettingsView: View {
                         )
                     } label: {
                         SettingsMenuRow(
-                            title: "Tracking",
+                            title: String(localized: "Tracking"),
                             subtitle: captureManager.isLocationTrackingAvailable
-                                ? "Background listening and real route tracking"
-                                : "Location tracking is unavailable",
+                                ? String(localized: "Background listening and real route tracking")
+                                : String(localized: "Location tracking is unavailable"),
                             systemImage: "location.fill",
                             tint: MovesPalette.routeTracking,
-                            status: captureManager.isTemporaryRouteTrackingActive ? "Active" : nil
+                            status: captureManager.isTemporaryRouteTrackingActive ? String(localized: "Active") : nil
                         )
                     }
                     .disabled(!captureManager.isLocationTrackingAvailable)
@@ -150,8 +150,8 @@ struct MovesSettingsView: View {
                         SettingsIntegrationDetailView()
                     } label: {
                         SettingsMenuRow(
-                            title: "Integrations",
-                            subtitle: "Location servers and automatic uploads",
+                            title: String(localized: "Integrations"),
+                            subtitle: String(localized: "Location servers and automatic uploads"),
                             systemImage: "arrow.triangle.2.circlepath",
                             tint: .purple
                         )
@@ -171,8 +171,8 @@ struct MovesSettingsView: View {
                         )
                     } label: {
                         SettingsMenuRow(
-                            title: "Export & Backup",
-                            subtitle: "Save timeline data or back up to iCloud Drive",
+                            title: String(localized: "Export & Backup"),
+                            subtitle: String(localized: "Save timeline data or back up to iCloud Drive"),
                             systemImage: "square.and.arrow.up.fill",
                             tint: .orange
                         )
@@ -188,13 +188,13 @@ struct MovesSettingsView: View {
                         )
                     } label: {
                         SettingsMenuRow(
-                            title: "Import",
+                            title: String(localized: "Import"),
                             subtitle: routeFileImporter.isImporting
                                 ? routeFileImporter.importProgressText
-                                : "Routes, workouts, and watch folders",
+                                : String(localized: "Routes, workouts, and watch folders"),
                             systemImage: "square.and.arrow.down.fill",
                             tint: MovesPalette.routeTracking,
-                            status: routeFileImporter.isImporting ? "In progress" : nil
+                            status: routeFileImporter.isImporting ? String(localized: "In progress") : nil
                         )
                     }
 
@@ -202,8 +202,8 @@ struct MovesSettingsView: View {
                         maintenanceSettingsDestination
                     } label: {
                         SettingsMenuRow(
-                            title: "Data Maintenance",
-                            subtitle: "Deduplicate and restore timeline data",
+                            title: String(localized: "Data Maintenance"),
+                            subtitle: String(localized: "Deduplicate and restore timeline data"),
                             systemImage: "wrench.and.screwdriver.fill",
                             tint: .gray
                         )
@@ -218,8 +218,8 @@ struct MovesSettingsView: View {
                         StartupPerformanceDebugView()
                     } label: {
                         SettingsMenuRow(
-                            title: "Startup Performance",
-                            subtitle: "Launch phases, counters, and large-history check",
+                            title: String(localized: "Startup Performance"),
+                            subtitle: String(localized: "Launch phases, counters, and large-history check"),
                             systemImage: "speedometer",
                             tint: .green
                         )
@@ -229,8 +229,8 @@ struct MovesSettingsView: View {
                         ExplorationDebugView()
                     } label: {
                         SettingsMenuRow(
-                            title: "Exploration Debug",
-                            subtitle: "Prepared map, progress, import, and export",
+                            title: String(localized: "Exploration Debug"),
+                            subtitle: String(localized: "Prepared map, progress, import, and export"),
                             systemImage: "map.fill",
                             tint: .indigo
                         )
@@ -240,8 +240,8 @@ struct MovesSettingsView: View {
                         PhotosIntegrationDebugView()
                     } label: {
                         SettingsMenuRow(
-                            title: "Photos Integration",
-                            subtitle: "Import photo visits and preview location writes",
+                            title: String(localized: "Photos Integration"),
+                            subtitle: String(localized: "Import photo visits and preview location writes"),
                             systemImage: "photo.on.rectangle.angled",
                             tint: .pink
                         )
@@ -320,16 +320,16 @@ struct MovesSettingsView: View {
                 Task { @MainActor in
                     if importCoordinator.enqueueRouteFiles(urls, configuration: routeImportConfiguration) {
                         routeImportMessage = urls.count == 1
-                            ? "Added \(urls[0].lastPathComponent) to the import queue."
-                            : "Added \(urls.count) files to the import queue."
+                            ? String(localized: "Added \(urls[0].lastPathComponent) to the import queue.")
+                            : String(localized: "Added \(urls.count) files to the import queue.")
                     } else {
                         routeImportMessage = importCoordinator.lastErrorMessage
-                            ?? "The selected files could not be added to the import queue."
+                            ?? String(localized: "The selected files could not be added to the import queue.")
                     }
                     isShowingRouteImportMessage = true
                 }
             case .failure(let error):
-                routeImportMessage = "File import failed: \(error.localizedDescription)"
+                routeImportMessage = String(localized: "File import failed: \(error.localizedDescription)")
                 isShowingRouteImportMessage = true
             }
         }
@@ -752,7 +752,7 @@ private struct SettingsAppearanceDetailView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Map") {
+                SettingsCard(title: String(localized: "Map")) {
                     Toggle("Show big map markers", isOn: $showsBigMarkers)
                     Text("When this is off, maps use small dots so more of the map stays visible.")
                         .settingsHelpText()
@@ -764,7 +764,7 @@ private struct SettingsAppearanceDetailView: View {
                         .settingsHelpText()
                 }
 
-                SettingsCard(title: "Location Display") {
+                SettingsCard(title: String(localized: "Location Display")) {
                     Picker("Route display", selection: $routeDisplayMode) {
                         ForEach(TrackingRouteDisplayMode.allCases) { mode in
                             Text(mode.title).tag(mode)
@@ -801,20 +801,20 @@ private struct SettingsTrackingDetailView: View {
                 MovesSyncDiagnosticsCard()
                 MultiDeviceSettingsCard()
 
-                SettingsCard(title: "Background Tracking") {
+                SettingsCard(title: String(localized: "Background Tracking")) {
                     Toggle("Automatically fill missing moves", isOn: $automaticallyFillsVisitGaps)
                     Text("When iOS reports two consecutive visits without movement between them, Moves creates an estimated move from the available location and motion data.")
                         .settingsHelpText()
                 }
 
-                SettingsCard(title: "Route Tracking") {
+                SettingsCard(title: String(localized: "Route Tracking")) {
                     NavigationLink {
                         RouteTrackingSettingsSheet(captureManager: captureManager)
                     } label: {
                         SettingsNavigationRow(
-                            title: "Real Route Tracking",
+                            title: String(localized: "Real Route Tracking"),
                             systemImage: "location.viewfinder",
-                            status: captureManager.isTemporaryRouteTrackingActive ? "Active" : nil
+                            status: captureManager.isTemporaryRouteTrackingActive ? String(localized: "Active") : nil
                         )
                     }
                     .buttonStyle(.plain)
@@ -845,7 +845,7 @@ private struct SettingsIntegrationDetailView: View {
                     } label: {
                         SettingsMenuRow(
                             title: service.title,
-                            subtitle: "Upload recorded points",
+                            subtitle: String(localized: "Upload recorded points"),
                             systemImage: service.systemImage,
                             tint: .purple,
                             status: locationServiceSyncManager.connectionSummary(for: service)
@@ -879,36 +879,36 @@ private struct SettingsExportDetailView: View {
         let fileExtension = DailyTimelineBackupFormat(rawValue: dailyBackupFormat)?
             .timelineExportFormat.fileExtension ?? "gpx"
         if dailyBackupUsesMonthlyFolders {
-            return "Files are saved to iCloud Drive/Moves/YYYY/MM/Moves-YYYY-MM-DD.\(fileExtension)"
+            return String(localized: "Files are saved to iCloud Drive/Moves/YYYY/MM/Moves-YYYY-MM-DD.\(fileExtension)")
         }
-        return "Files are saved to iCloud Drive/Moves/Moves-YYYY-MM-DD.\(fileExtension). iOS runs the backup after midnight when it can."
+        return String(localized: "Files are saved to iCloud Drive/Moves/Moves-YYYY-MM-DD.\(fileExtension). iOS runs the backup after midnight when it can.")
     }
 
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "GPX Export") {
-                    SettingsActionRow(title: "Selected Day (.gpx)", systemImage: "calendar", isDisabled: dayTimelines.isEmpty) {
+                SettingsCard(title: String(localized: "GPX Export")) {
+                    SettingsActionRow(title: String(localized: "Selected Day (.gpx)"), systemImage: "calendar", isDisabled: dayTimelines.isEmpty) {
                         export(.gpx, .selectedDay)
                     }
-                    SettingsActionRow(title: "All Days (.gpx)", systemImage: "calendar.badge.clock", isDisabled: dayTimelines.isEmpty) {
+                    SettingsActionRow(title: String(localized: "All Days (.gpx)"), systemImage: "calendar.badge.clock", isDisabled: dayTimelines.isEmpty) {
                         export(.gpx, .allDays)
                     }
                 }
 
-                SettingsCard(title: "Other Export Formats") {
-                    SettingsActionRow(title: "Selected Day (.geojson)", systemImage: "map", isDisabled: dayTimelines.isEmpty) {
+                SettingsCard(title: String(localized: "Other Export Formats")) {
+                    SettingsActionRow(title: String(localized: "Selected Day (.geojson)"), systemImage: "map", isDisabled: dayTimelines.isEmpty) {
                         export(.geoJSON, .selectedDay)
                     }
-                    SettingsActionRow(title: "All Days (.geojson)", systemImage: "map.fill", isDisabled: dayTimelines.isEmpty) {
+                    SettingsActionRow(title: String(localized: "All Days (.geojson)"), systemImage: "map.fill", isDisabled: dayTimelines.isEmpty) {
                         export(.geoJSON, .allDays)
                     }
-                    SettingsActionRow(title: "All Days Places+Moves (.csv)", systemImage: "tablecells", isDisabled: dayTimelines.isEmpty) {
+                    SettingsActionRow(title: String(localized: "All Days Places+Moves (.csv)"), systemImage: "tablecells", isDisabled: dayTimelines.isEmpty) {
                         export(.csv, .allDays)
                     }
                 }
 
-                SettingsCard(title: "Daily iCloud Drive Backup") {
+                SettingsCard(title: String(localized: "Daily iCloud Drive Backup")) {
                     Toggle("Back up yesterday every night", isOn: $dailyBackupIsEnabled)
                     if dailyBackupIsEnabled {
                         Picker("Format", selection: $dailyBackupFormat) {
@@ -954,18 +954,18 @@ private struct SettingsImportDetailView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Route Sources") {
+                SettingsCard(title: String(localized: "Route Sources")) {
                     NavigationLink {
                         RouteWatchFolderSettingsView()
                     } label: {
-                        SettingsNavigationRow(title: "Automatic route import", systemImage: "folder.badge.gearshape", status: routeWatchFolderIsEnabled ? "On" : nil)
+                        SettingsNavigationRow(title: String(localized: "Automatic route import"), systemImage: "folder.badge.gearshape", status: routeWatchFolderIsEnabled ? String(localized: "On") : nil)
                     }
                     .buttonStyle(.plain)
 
                     NavigationLink {
                         HealthWorkoutRouteImportSettingsView()
                     } label: {
-                        SettingsNavigationRow(title: "Apple Health workout routes", systemImage: "figure.run", status: HKHealthStore.isHealthDataAvailable() ? nil : "Unavailable")
+                        SettingsNavigationRow(title: String(localized: "Apple Health workout routes"), systemImage: "figure.run", status: HKHealthStore.isHealthDataAvailable() ? nil : String(localized: "Unavailable"))
                     }
                     .buttonStyle(.plain)
 
@@ -980,7 +980,7 @@ private struct SettingsImportDetailView: View {
                     NavigationLink {
                         ImportedRouteDataView(modelContext: modelContext)
                     } label: {
-                        SettingsNavigationRow(title: "Manage imported route data", systemImage: "line.3.horizontal.decrease.circle", status: nil)
+                        SettingsNavigationRow(title: String(localized: "Manage imported route data"), systemImage: "line.3.horizontal.decrease.circle", status: nil)
                     }
                     .buttonStyle(.plain)
 
@@ -988,7 +988,7 @@ private struct SettingsImportDetailView: View {
                         FailedRouteImportsView(importer: routeFileImporter)
                     } label: {
                         SettingsNavigationRow(
-                            title: "Failed Imports",
+                            title: String(localized: "Failed Imports"),
                             systemImage: "calendar.badge.exclamationmark",
                             status: routeFileImporter.failedImports.isEmpty ? nil : routeFileImporter.failedImports.count.formatted()
                         )
@@ -997,7 +997,7 @@ private struct SettingsImportDetailView: View {
                 }
 
                 if routeFileImporter.state != .idle {
-                    SettingsCard(title: "Import Progress") {
+                    SettingsCard(title: String(localized: "Import Progress")) {
                         if !routeFileImporter.importPhase.isEmpty {
                             Label(
                                 routeFileImporter.importPhase,
@@ -1046,7 +1046,7 @@ private struct SettingsMaintenanceDetailView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Timeline Data") {
+                SettingsCard(title: String(localized: "Timeline Data")) {
                     SettingsActionRow(
                         title: isRunningDeduplication ? "Deduplicating existing data…" : "Deduplicate existing data",
                         systemImage: "wand.and.stars",
@@ -1118,39 +1118,39 @@ private struct CloudKitSyncStatusCard: View {
 
     private var statusText: String {
         if isSetupInProgress {
-            return "Preparing iCloud"
+            return String(localized: "Preparing iCloud")
         }
         if isImportInProgress && isExportInProgress {
-            return "Uploading and downloading"
+            return String(localized: "Uploading and downloading")
         }
         if isImportInProgress {
-            return "Downloading from iCloud"
+            return String(localized: "Downloading from iCloud")
         }
         if isExportInProgress {
-            return "Uploading to iCloud"
+            return String(localized: "Uploading to iCloud")
         }
         if let details = diagnostics.lastErrorDetails {
             if details.code == 134419, details.domain == NSCocoaErrorDomain {
                 let failures = diagnostics.consecutiveFailureCount(for: details.stage)
                 if failures > 2 {
-                    return "Repeated sync deferrals — review diagnostics"
+                    return String(localized: "Repeated sync deferrals — review diagnostics")
                 }
                 return failures > 1
                     ? "Repeatedly waiting for system scheduling"
                     : "Temporarily deferred by the system"
             }
             if details.disposition == .persistent {
-                return "Persistent iCloud sync issue"
+                return String(localized: "Persistent iCloud sync issue")
             }
             if details.disposition == .retryable {
-                return "iCloud sync temporarily deferred"
+                return String(localized: "iCloud sync temporarily deferred")
             }
         }
         switch syncMonitor.syncStateSummary {
         case .error:
-            return "iCloud sync needs attention"
+            return String(localized: "iCloud sync needs attention")
         case .unknown:
-            return "iCloud sync status unavailable"
+            return String(localized: "iCloud sync status unavailable")
         default:
             return syncMonitor.syncStateSummary.description
         }
@@ -1184,7 +1184,7 @@ private struct CloudKitSyncStatusCard: View {
     }
 
     var body: some View {
-        SettingsCard(title: "iCloud Sync") {
+        SettingsCard(title: String(localized: "iCloud Sync")) {
             HStack(spacing: 12) {
                 Image(systemName: syncMonitor.syncStateSummary.symbolName)
                     .font(.system(size: 18, weight: .semibold))
@@ -1204,7 +1204,7 @@ private struct CloudKitSyncStatusCard: View {
             }
 
             if errors.isEmpty, let storeFailure {
-                syncErrorRow(title: "Store setup", details: storeFailure)
+                syncErrorRow(title: String(localized: "Store setup"), details: storeFailure)
             } else if errors.isEmpty, let lastError = diagnostics.lastErrorDetails {
                 syncErrorRow(title: lastError.stage.displayName, details: lastError)
             } else {
@@ -1304,11 +1304,11 @@ private struct CloudKitSyncStatusCard: View {
 private extension MovesSyncDiagnostics.Stage {
     var displayName: String {
         switch self {
-        case .cloudKitSetup: return "Setup"
-        case .cloudKitImport: return "Import"
-        case .cloudKitExport: return "Export"
-        case .localSave: return "Local save"
-        case .localTimelineObservedChange: return "Timeline"
+        case .cloudKitSetup: return String(localized: "Setup")
+        case .cloudKitImport: return String(localized: "Import")
+        case .cloudKitExport: return String(localized: "Export")
+        case .localSave: return String(localized: "Local save")
+        case .localTimelineObservedChange: return String(localized: "Timeline")
         }
     }
 }
@@ -1317,7 +1317,7 @@ private struct MultiDeviceSettingsCard: View {
     @AppStorage("Moves.multiDevice.displayName") private var deviceName = ""
 
     var body: some View {
-        SettingsCard(title: "Multiple device") {
+        SettingsCard(title: String(localized: "Multiple device")) {
             TextField("Custom device name (optional)", text: $deviceName)
                 .textInputAutocapitalization(.words)
 
@@ -1391,7 +1391,7 @@ private struct HealthWorkoutRouteImportSettingsView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                SettingsCard(title: "Apple Health Routes") {
+                SettingsCard(title: String(localized: "Apple Health Routes")) {
                     Toggle("Use Apple Health workout routes", isOn: isEnabledBinding)
                         .disabled(!isHealthAvailable || healthRouteImportManager.isHistoricalImporting)
 
@@ -1400,7 +1400,7 @@ private struct HealthWorkoutRouteImportSettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                SettingsCard(title: "Legacy Import") {
+                SettingsCard(title: String(localized: "Legacy Import")) {
                     Button {
                         importAllRoutes()
                     } label: {
@@ -1467,26 +1467,26 @@ private struct HealthWorkoutRouteImportSettingsView: View {
 
     private var statusText: String {
         guard isHealthAvailable else {
-            return "Health data is not available on this device."
+            return String(localized: "Health data is not available on this device.")
         }
 
         if isEnabled {
-            return "Moves can import supported workout GPS routes from Apple Health. Turn this off to stop future Health route imports."
+            return String(localized: "Moves can import supported workout GPS routes from Apple Health. Turn this off to stop future Health route imports.")
         }
 
-        return "Turn this on to allow workout route imports. Already imported routes remain in the timeline until you remove or deduplicate timeline data."
+        return String(localized: "Turn this on to allow workout route imports. Already imported routes remain in the timeline until you remove or deduplicate timeline data.")
     }
 
     private var importAllButtonTitle: String {
         if isImporting {
-            return "Cancel Import"
+            return String(localized: "Cancel Import")
         }
 
         if HealthWorkoutRouteImporter.hasInterruptedHistoricalImport {
-            return "Resume workout route import"
+            return String(localized: "Resume workout route import")
         }
 
-        return "Import all workout routes"
+        return String(localized: "Import all workout routes")
     }
 
     private var importAllButtonSystemImage: String {
@@ -1495,14 +1495,14 @@ private struct HealthWorkoutRouteImportSettingsView: View {
 
     private var importAllHelpText: String {
         if isImporting {
-            return "The import keeps running if you leave this screen. If iOS pauses the app in the background, progress is saved and you can resume it here."
+            return String(localized: "The import keeps running if you leave this screen. If iOS pauses the app in the background, progress is saved and you can resume it here.")
         }
 
         if HealthWorkoutRouteImporter.hasInterruptedHistoricalImport {
-            return "A previous historical import was interrupted. Resume continues from the last checked workout instead of starting over."
+            return String(localized: "A previous historical import was interrupted. Resume continues from the last checked workout instead of starting over.")
         }
 
-        return "Import all asks Apple Health for every supported workout route it can return. If iOS pauses the app, progress is saved and you can resume from there."
+        return String(localized: "Import all asks Apple Health for every supported workout route it can return. If iOS pauses the app, progress is saved and you can resume from there.")
     }
 
     private func notifySettingsChanged() {
@@ -1621,7 +1621,7 @@ private func routeTrackingBannerData(
 ) -> TrackingStatusBannerData? {
     if let lastErrorMessage {
         return TrackingStatusBannerData(
-            title: "Location tracking error",
+            title: String(localized: "Location tracking error"),
             message: lastErrorMessage,
             systemImage: "exclamationmark.triangle.fill",
             tint: .red
@@ -1632,7 +1632,7 @@ private func routeTrackingBannerData(
         switch authorizationStatus {
         case .authorizedAlways, .authorizedWhenInUse:
             return TrackingStatusBannerData(
-                title: "Real route tracking on",
+                title: String(localized: "Real route tracking on"),
                 message: routeTrackingBannerMessage(
                     duration: duration,
                     stopsAtFiftyPercentBattery: stopsAtFiftyPercentBattery,
@@ -1642,7 +1642,7 @@ private func routeTrackingBannerData(
                 ),
                 systemImage: "location.fill.viewfinder",
                 tint: MovesPalette.routeTracking,
-                buttonTitle: context == .timeline ? "Turn off now" : nil,
+                buttonTitle: context == .timeline ? String(localized: "Turn off now") : nil,
                 buttonRole: context == .timeline ? .destructive : nil
             )
         case .notDetermined, .denied, .restricted:
@@ -1660,53 +1660,54 @@ private func routeTrackingBannerData(
     case .authorizedAlways:
         if !isBackgroundLocationListeningEnabled {
             return TrackingStatusBannerData(
-                title: "Background tracking is off",
-                message: "Moves will not listen for visits or significant location changes until you turn it on again or start real route tracking.",
+                title: String(localized: "Background tracking is off"),
+                message: String(localized: "Moves will not listen for visits or significant location changes until you turn it on again or start real route tracking."),
                 systemImage: "location.slash",
                 tint: .secondary
             )
         }
 
         return TrackingStatusBannerData(
-            title: "Background tracking is enabled",
-            message: "Moves can record in the background.",
+            title: String(localized: "Background tracking is enabled"),
+            message: String(localized: "Moves can record in the background."),
             systemImage: "location.fill",
             tint: MovesPalette.place
         )
     case .authorizedWhenInUse:
         return TrackingStatusBannerData(
-            title: "Location access is enabled",
-            message: "Moves can read location while open. Grant Always to keep recording in the background.",
+            title: String(localized: "Location access is enabled"),
+            message: String(localized: "Open Settings, tap Location, then choose Always to let Moves record in the background."),
             systemImage: "location.fill",
-            tint: MovesPalette.start
+            tint: MovesPalette.start,
+            buttonTitle: String(localized: "Open Location Settings")
         )
     case .notDetermined:
         return TrackingStatusBannerData(
-            title: "Location access needed",
-            message: "Allow location access to start recording on this device.",
+            title: String(localized: "Location access needed"),
+            message: String(localized: "Allow location access to start recording on this device."),
             systemImage: "location.slash",
             tint: .secondary,
-            buttonTitle: "Allow Location"
+            buttonTitle: String(localized: "Allow Location")
         )
     case .denied:
         return TrackingStatusBannerData(
-            title: "Location access denied",
-            message: "Enable location in Settings if you want Moves to record visits and movement.",
+            title: String(localized: "Location access denied"),
+            message: String(localized: "Enable location in Settings if you want Moves to record visits and movement."),
             systemImage: "location.slash",
             tint: .secondary,
-            buttonTitle: "Open Settings"
+            buttonTitle: String(localized: "Open Settings")
         )
     case .restricted:
         return TrackingStatusBannerData(
-            title: "Location access restricted",
-            message: "This device does not allow location access for Moves.",
+            title: String(localized: "Location access restricted"),
+            message: String(localized: "This device does not allow location access for Moves."),
             systemImage: "lock.fill",
             tint: .secondary
         )
     @unknown default:
         return TrackingStatusBannerData(
-            title: "Unknown location state",
-            message: "Moves could not determine the current location permission state.",
+            title: String(localized: "Unknown location state"),
+            message: String(localized: "Moves could not determine the current location permission state."),
             systemImage: "questionmark.circle",
             tint: .secondary
         )
@@ -1730,26 +1731,26 @@ private func routeTrackingBannerMessage(
     case .authorizedAlways:
         switch context {
         case .timeline:
-            return "Frequent GPS updates are enabled \(durationText). Battery use is higher.\(autoStopText)"
+            return String(localized: "Frequent GPS updates are enabled \(durationText). Battery use is higher.\(autoStopText)")
         case .settings:
-            return "Frequent GPS updates are enabled \(durationText). Battery use is higher and Moves will switch back automatically.\(autoStopText)"
+            return String(localized: "Frequent GPS updates are enabled \(durationText). Battery use is higher and Moves will switch back automatically.\(autoStopText)")
         }
     case .authorizedWhenInUse:
         switch context {
         case .timeline:
-            return "Frequent GPS updates are enabled \(durationText) while Moves is open. Battery use is higher. Always is needed for background tracking.\(autoStopText)"
+            return String(localized: "Frequent GPS updates are enabled \(durationText) while Moves is open. Battery use is higher. Always is needed for background tracking.\(autoStopText)")
         case .settings:
-            return "Frequent GPS updates are enabled \(durationText) while Moves is open. Battery use is higher. Always is needed for background tracking.\(autoStopText)"
+            return String(localized: "Frequent GPS updates are enabled \(durationText) while Moves is open. Battery use is higher. Always is needed for background tracking.\(autoStopText)")
         }
     case .notDetermined, .denied, .restricted:
         switch context {
         case .timeline:
-            return "Frequent GPS updates are ready once location access is allowed."
+            return String(localized: "Frequent GPS updates are ready once location access is allowed.")
         case .settings:
-            return "Frequent GPS updates are ready once location access is allowed."
+            return String(localized: "Frequent GPS updates are ready once location access is allowed.")
         }
     @unknown default:
-        return "Frequent GPS updates are enabled."
+        return String(localized: "Frequent GPS updates are enabled.")
     }
 }
 
@@ -1765,7 +1766,7 @@ private func routeTrackingAutoStopText(
     case (true, false):
         return String(localized: " It will also stop if battery reaches \(batteryThreshold).")
     case (false, true):
-        return " It will also stop if Low Power Mode turns on."
+        return String(localized: " It will also stop if Low Power Mode turns on.")
     case (false, false):
         return ""
     }
@@ -1884,10 +1885,8 @@ private struct RouteTrackingSettingsSection: View {
             } else {
                 isBackgroundLocationListeningEnabled = true
             }
-        case .denied:
+        case .denied, .authorizedWhenInUse:
             openAppSettings()
-        case .authorizedWhenInUse:
-            captureManager.requestTrackingAuthorization()
         case .authorizedAlways, .restricted:
             break
         @unknown default:

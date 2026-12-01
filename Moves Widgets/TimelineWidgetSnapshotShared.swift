@@ -15,6 +15,10 @@ struct TimelineWidgetTransportMetric: Codable, Hashable, Identifiable {
     let symbolName: String
     let colorAssetName: String
     let distanceMeters: Double
+
+    var localizedTitle: String {
+        String(localized: String.LocalizationValue(title))
+    }
 }
 
 struct TimelineWidgetSnapshot: Codable, Hashable {
@@ -29,7 +33,7 @@ struct TimelineWidgetSnapshot: Codable, Hashable {
     static let placeholder = TimelineWidgetSnapshot(
         generatedAt: .now,
         dayKey: "today",
-        dayTitle: "Today",
+        dayTitle: String(localized: "Today"),
         totalDistanceMeters: 5_240,
         visitedLocationCount: 4,
         moveCount: 6,

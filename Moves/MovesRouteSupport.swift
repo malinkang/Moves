@@ -825,8 +825,8 @@ enum TrackingRouteDisplayMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .reconstructed: "Normal / Reconstructed Routes"
-        case .rawOSLocationFixes: "Raw OS Location Fixes"
+        case .reconstructed: String(localized: "Normal / Reconstructed Routes")
+        case .rawOSLocationFixes: String(localized: "Raw OS Location Fixes")
         }
     }
 }

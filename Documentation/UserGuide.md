@@ -25,6 +25,12 @@ and source locations rather than duplicating the guide text.
 | `widgetsAndWatch` | Widgets, Shortcuts & Apple Watch | iOS, watchOS; supported widgets/actions only | `Moves/MovesAppIntents.swift`, `Moves Widgets/`, `Moves Watch App/` |
 | `troubleshooting` | Troubleshooting & FAQ | iOS, macOS | `Moves/MovesHelp.swift`, `Moves/MovesSettingsView.swift` |
 
+## Background location permission
+
+On iPhone, use **Open Location Settings** in the timeline prompt or in
+**Settings → Tracking → Real Route Tracking** to open the system settings for
+Moves. Choose **Location → Always** to record visits in the background.
+
 ## Accuracy and maintenance
 
 - Describe only released user-facing behavior. `#if DEBUG` Exploration and

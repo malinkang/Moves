@@ -201,16 +201,19 @@ struct PlaceMapDetailView: View {
                 .accessibilityHint("Browse other visits to this place")
 
                 HStack(spacing: 8) {
-                    QuickLabelButton(label: "Home") {
-                        draftLabel = "Home"
+                    let home = String(localized: "Home")
+                    QuickLabelButton(label: home) {
+                        draftLabel = home
                         saveLabel()
                     }
-                    QuickLabelButton(label: "Work") {
-                        draftLabel = "Work"
+                    let work = String(localized: "Work")
+                    QuickLabelButton(label: work) {
+                        draftLabel = work
                         saveLabel()
                     }
-                    QuickLabelButton(label: "Gym") {
-                        draftLabel = "Gym"
+                    let gym = String(localized: "Gym")
+                    QuickLabelButton(label: gym) {
+                        draftLabel = gym
                         saveLabel()
                     }
                 }
@@ -695,7 +698,7 @@ struct MoveMapDetailView: View {
                     if let metadata = segment.flightMetadata,
                        metadata.provenance != .providerSuggested,
                        !metadata.isStale {
-                        Label(metadata.displayName.isEmpty ? "Flight details confirmed" : metadata.displayName, systemImage: "checkmark.seal.fill")
+                        Label(metadata.displayName.isEmpty ? String(localized: "Flight details confirmed") : metadata.displayName, systemImage: "checkmark.seal.fill")
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
                             .foregroundStyle(.green)
                     } else {
@@ -994,7 +997,7 @@ struct MoveMapDetailView: View {
             startDate: segment.timelineStartDate,
             endDate: segment.endDate
         ) else {
-            splitErrorMessage = "Choose a point farther from the beginning or end of the track."
+            splitErrorMessage = String(localized: "Choose a point farther from the beginning or end of the track.")
             isShowingSplitError = true
             return
         }
@@ -1559,7 +1562,7 @@ struct FlightMergeView: View {
             )) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(errorMessage ?? "Unknown error")
+                Text(errorMessage ?? String(localized: "Unknown error"))
             }
         }
     }
@@ -1818,7 +1821,7 @@ private struct MoveDetailsView: View {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         guard let data = try? encoder.encode(payload),
               let text = String(data: data, encoding: .utf8) else {
-            return "Raw data could not be encoded."
+            return String(localized: "Raw data could not be encoded.")
         }
         return text
     }
@@ -1827,25 +1830,25 @@ private struct MoveDetailsView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 14) {
-                    SettingsCard(title: "Move") {
+                    SettingsCard(title: String(localized: "Move")) {
                         Text("\(segment.startPlace?.displayTitle ?? "Unknown start") → \(segment.endPlace?.displayTitle ?? "Unknown destination")")
                             .font(.system(size: 18, weight: .bold, design: .rounded))
 
-                        MoveDetailRow("Mode", segment.transportMode.title)
-                        MoveDetailRow("Started", segment.timelineStartDate.formatted(date: .complete, time: .complete))
-                        MoveDetailRow("Finished", segment.endDate.formatted(date: .complete, time: .complete))
-                        MoveDetailRow("Duration", DurationFormatter.text(for: segment.timelineDuration))
-                        MoveDetailRow("Recorded distance", Measurement(value: max(segment.distanceMeters, 0), unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .road)))
-                        MoveDetailRow("Displayed route", Measurement(value: max(renderedDistance, 0), unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .road)))
+                        MoveDetailRow(String(localized: "Mode"), segment.transportMode.title)
+                        MoveDetailRow(String(localized: "Started"), segment.timelineStartDate.formatted(date: .complete, time: .complete))
+                        MoveDetailRow(String(localized: "Finished"), segment.endDate.formatted(date: .complete, time: .complete))
+                        MoveDetailRow(String(localized: "Duration"), DurationFormatter.text(for: segment.timelineDuration))
+                        MoveDetailRow(String(localized: "Recorded distance"), Measurement(value: max(segment.distanceMeters, 0), unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .road)))
+                        MoveDetailRow(String(localized: "Displayed route"), Measurement(value: max(renderedDistance, 0), unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .road)))
                         if let averageSpeed {
-                            MoveDetailRow("Average speed", averageSpeed)
+                            MoveDetailRow(String(localized: "Average speed"), averageSpeed)
                         }
                     }
 
-                    SettingsCard(title: "Capture") {
-                        MoveDetailRow("Recorded samples", sortedSamples.count.formatted())
-                        MoveDetailRow("Route coordinates", displayedRouteCoordinates.count.formatted())
-                        MoveDetailRow("Source", segment.usesHealthWorkoutRoute ? "Apple Health workout route" : segment.usesHighAccuracyRouteTracking ? "Route tracking" : "Location history")
+                    SettingsCard(title: String(localized: "Capture")) {
+                        MoveDetailRow(String(localized: "Recorded samples"), sortedSamples.count.formatted())
+                        MoveDetailRow(String(localized: "Route coordinates"), displayedRouteCoordinates.count.formatted())
+                        MoveDetailRow(String(localized: "Source"), segment.usesHealthWorkoutRoute ? String(localized: "Apple Health workout route") : segment.usesHighAccuracyRouteTracking ? String(localized: "Route tracking") : String(localized: "Location history"))
 
                         if !sourceSummary.isEmpty {
                             Divider()
@@ -1855,13 +1858,13 @@ private struct MoveDetailsView: View {
                         }
                     }
 
-                    SettingsCard(title: "Endpoints") {
-                        MoveEndpointDetail(title: "Start", place: segment.startPlace)
+                    SettingsCard(title: String(localized: "Endpoints")) {
+                        MoveEndpointDetail(title: String(localized: "Start"), place: segment.startPlace)
                         Divider()
-                        MoveEndpointDetail(title: "End", place: segment.endPlace)
+                        MoveEndpointDetail(title: String(localized: "End"), place: segment.endPlace)
                     }
 
-                    SettingsCard(title: "Raw Data") {
+                    SettingsCard(title: String(localized: "Raw Data")) {
                         Text("The JSON below includes the persisted move, its endpoints, and every recorded location sample.")
                             .font(.system(size: 12, weight: .medium, design: .rounded))
                             .foregroundStyle(.secondary)

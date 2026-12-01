@@ -136,7 +136,7 @@ extension TimelineWidgetSnapshot {
             .map { mode, distance in
                 TimelineWidgetTransportMetric(
                     id: mode.rawValue,
-                    title: mode.title,
+                    title: mode.exportTitle,
                     symbolName: mode.symbolName,
                     colorAssetName: MovesPalette.transportColorAssetName(for: mode),
                     distanceMeters: distance
