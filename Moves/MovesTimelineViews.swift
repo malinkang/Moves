@@ -12,6 +12,7 @@ import ESADesignKit
 import Foundation
 import MapKit
 import Observation
+import RoutePreviewKit
 import SwiftData
 import SwiftUI
 #if canImport(UIKit)
@@ -3008,7 +3009,7 @@ private enum DayMapPresentationCacheStore {
 
 @MainActor
 enum DayMapSnapshotCache {
-    private static let diskCacheVersion = "v3"
+    private static let diskCacheVersion = "v4"
     private static let maximumDiskEntryCount = 24
     private static let cache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
@@ -3336,6 +3337,10 @@ struct DayMapStrip: View {
 
     private var liveRouteSnapshot: LiveRouteTrackingSnapshot? {
         liveRouteTrackingSnapshot(for: dayTimeline, captureManager: captureManager)
+    }
+
+    private var mapLiveRouteCoordinates: [CLLocationCoordinate2D] {
+        MapCoordinateTransform.coordinatesForMap(liveRouteSnapshot?.coordinates ?? [])
     }
 
     private var latestSampleCoordinate: CLLocationCoordinate2D? {
@@ -3689,10 +3694,15 @@ struct DayMapStrip: View {
 
     @MapContentBuilder
     private var mapContent: some MapContent {
+        let liveCoordinates = mapLiveRouteCoordinates
         if routeDisplayMode == .rawOSLocationFixes {
             ForEach(presentationCache.rawLocationFixes) { fix in
                 let isSelected = selection == .sample(fix.id)
-                Annotation(fix.description, coordinate: fix.coordinate, anchor: .center) {
+                Annotation(
+                    fix.description,
+                    coordinate: MapCoordinateTransform.coordinateForMap(fix.coordinate),
+                    anchor: .center
+                ) {
                     Button {
                         selection = .sample(fix.id)
                     } label: {
@@ -3709,15 +3719,13 @@ struct DayMapStrip: View {
                 }
             }
 
-            if let liveRouteSnapshot {
-                ForEach(Array(liveRouteSnapshot.coordinates.enumerated()), id: \.offset) { index, coordinate in
-                    Annotation("Live OS fix \(index + 1)", coordinate: coordinate, anchor: .center) {
-                        Circle()
-                            .fill(MovesPalette.routeTracking)
-                            .frame(width: 8, height: 8)
-                            .overlay(Circle().stroke(.white, lineWidth: 1.5))
-                            .accessibilityLabel("Live Real Route Tracking location fix \(index + 1)")
-                    }
+            ForEach(Array(liveCoordinates.enumerated()), id: \.offset) { index, coordinate in
+                Annotation("Live OS fix \(index + 1)", coordinate: coordinate, anchor: .center) {
+                    Circle()
+                        .fill(MovesPalette.routeTracking)
+                        .frame(width: 8, height: 8)
+                        .overlay(Circle().stroke(.white, lineWidth: 1.5))
+                        .accessibilityLabel("Live Real Route Tracking location fix \(index + 1)")
                 }
             }
         }
@@ -3750,9 +3758,8 @@ struct DayMapStrip: View {
             }
         }
 
-        if let liveRouteSnapshot,
-           liveRouteSnapshot.coordinates.count > 1 {
-            MapPolyline(coordinates: liveRouteSnapshot.coordinates)
+        if liveCoordinates.count > 1 {
+            MapPolyline(coordinates: liveCoordinates)
                 .stroke(
                     MovesPalette.routeTracking.opacity(selection != nil && !isLiveRouteSelected ? 0.28 : 0.95),
                     lineWidth: isLiveRouteSelected ? 9 : 5
@@ -3763,10 +3770,14 @@ struct DayMapStrip: View {
             let isSelected = selection == .place(marker.id)
 
             if showsBigMarkers && !isSelected {
-                Marker(marker.title, coordinate: marker.coordinate)
+                Marker(marker.title, coordinate: MapCoordinateTransform.coordinateForMap(marker.coordinate))
                     .tint(MovesPalette.place.opacity(selection == nil ? 1 : 0.35))
             } else {
-                Annotation(marker.title, coordinate: marker.coordinate, anchor: .center) {
+                Annotation(
+                    marker.title,
+                    coordinate: MapCoordinateTransform.coordinateForMap(marker.coordinate),
+                    anchor: .center
+                ) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) {
                             selection = .place(marker.id)
@@ -3784,13 +3795,17 @@ struct DayMapStrip: View {
         if routeDisplayMode == .reconstructed,
            placeMarkers.isEmpty,
            historicalRouteCoordinates.isEmpty,
-           (liveRouteSnapshot?.coordinates.isEmpty ?? true),
+           liveCoordinates.isEmpty,
            let latestSampleCoordinate {
             if showsBigMarkers {
-                Marker("Captured location", coordinate: latestSampleCoordinate)
+                Marker("Captured location", coordinate: MapCoordinateTransform.coordinateForMap(latestSampleCoordinate))
                     .tint(liveRouteSnapshot == nil ? MovesPalette.start : MovesPalette.routeTracking)
             } else {
-                Annotation("Captured location", coordinate: latestSampleCoordinate, anchor: .center) {
+                Annotation(
+                    "Captured location",
+                    coordinate: MapCoordinateTransform.coordinateForMap(latestSampleCoordinate),
+                    anchor: .center
+                ) {
                     MapLocationDot(
                         tint: liveRouteSnapshot == nil ? MovesPalette.start : MovesPalette.routeTracking,
                         isSelected: isSampleSelected
@@ -3963,7 +3978,7 @@ struct DayMapStrip: View {
                     lineWidth: isSelected ? route.shadowLineWidth + 4 : route.shadowLineWidth
                 )
                 strokeRoute(
-                    route.coordinates,
+                    route.mapCoordinates,
                     in: snapshot,
                     color: UIColor(route.tint).withAlphaComponent(dimsForOtherSelection ? 0.28 : 0.95),
                     lineWidth: isSelected ? route.lineWidth + 4 : route.lineWidth
@@ -3974,7 +3989,7 @@ struct DayMapStrip: View {
                 let isSelected: Bool
                 if case .liveRoute = selection { isSelected = true } else { isSelected = false }
                 strokeRoute(
-                    liveRouteSnapshot.coordinates,
+                    MapCoordinateTransform.coordinatesForMap(liveRouteSnapshot.coordinates),
                     in: snapshot,
                     color: UIColor(MovesPalette.routeTracking).withAlphaComponent(selection != nil && !isSelected ? 0.28 : 0.95),
                     lineWidth: isSelected ? 9 : 5
@@ -3984,7 +3999,7 @@ struct DayMapStrip: View {
             for marker in placeMarkers {
                 let isSelected = selection == .place(marker.id)
                 drawMarker(
-                    at: snapshot.point(for: marker.coordinate),
+                    at: snapshot.point(for: MapCoordinateTransform.coordinateForMap(marker.coordinate)),
                     in: snapshot.image.size,
                     tint: UIColor(MovesPalette.place),
                     isLarge: showsBigMarkers,
@@ -3998,7 +4013,7 @@ struct DayMapStrip: View {
                (liveRouteSnapshot?.coordinates.isEmpty ?? true),
                let latestSampleCoordinate {
                 drawMarker(
-                    at: snapshot.point(for: latestSampleCoordinate),
+                    at: snapshot.point(for: MapCoordinateTransform.coordinateForMap(latestSampleCoordinate)),
                     in: snapshot.image.size,
                     tint: UIColor(liveRouteSnapshot == nil ? MovesPalette.start : MovesPalette.routeTracking),
                     isLarge: showsBigMarkers,

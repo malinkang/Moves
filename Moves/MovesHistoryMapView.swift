@@ -1,5 +1,6 @@
 import CoreLocation
 import MapKit
+import RoutePreviewKit
 import SwiftData
 import SwiftUI
 #if canImport(UIKit)
@@ -215,7 +216,9 @@ struct MovesHistoryMapView: View {
             self.transportMode = transportMode
             self.coordinates = coordinates
             self.usesDetailedRoute = usesDetailedRoute
-            self.polylineSegments = RouteCoordinateOps.mapPolylineSegments(coordinates)
+            self.polylineSegments = RouteCoordinateOps.mapPolylineSegments(
+                MapCoordinateTransform.coordinatesForMap(coordinates)
+            )
         }
     }
 
@@ -376,7 +379,7 @@ struct MovesHistoryMapView: View {
             }
 
             ForEach(Array(planeEndpoints.enumerated()), id: \.offset) { _, coordinate in
-                Annotation("", coordinate: coordinate) {
+                Annotation("", coordinate: MapCoordinateTransform.coordinateForMap(coordinate)) {
                     Circle()
                         .fill(display == .fog ? Color.yellow : MovesPalette.move)
                         .overlay(Circle().stroke(.white.opacity(0.85), lineWidth: 1.5))
@@ -387,7 +390,11 @@ struct MovesHistoryMapView: View {
 
             if display == .standard {
                 ForEach(places) { place in
-                    Annotation(place.title, coordinate: place.coordinate, anchor: .bottom) {
+                    Annotation(
+                        place.title,
+                        coordinate: MapCoordinateTransform.coordinateForMap(place.coordinate),
+                        anchor: .bottom
+                    ) {
                         VStack(spacing: 1) {
                             Image(systemName: "mappin.circle.fill")
                                 .font(.title2)
@@ -406,7 +413,10 @@ struct MovesHistoryMapView: View {
                 }
             } else if display == .heatMap {
                 ForEach(places) { place in
-                    Annotation(place.title, coordinate: place.coordinate) {
+                    Annotation(
+                        place.title,
+                        coordinate: MapCoordinateTransform.coordinateForMap(place.coordinate)
+                    ) {
                         HeatMapDot(intensity: heatIntensity(for: place))
                             .accessibilityLabel("\(place.title), \(place.visitCount) visits")
                     }
@@ -669,12 +679,13 @@ private enum HistoryMapImageRenderer {
             }
 
             for track in tracks where (track.transportMode != .plane || track.usesDetailedRoute) && track.coordinates.count > 1 {
+                let coordinates = MapCoordinateTransform.coordinatesForMap(track.coordinates)
                 let path = UIBezierPath()
-                for (index, coordinate) in track.coordinates.enumerated() {
+                for (index, coordinate) in coordinates.enumerated() {
                     let point = snapshot.point(for: coordinate)
                     if index == 0
                         || RouteCoordinateOps.crossesAntimeridian(
-                            from: track.coordinates[index - 1],
+                            from: coordinates[index - 1],
                             to: coordinate
                         ) {
                         path.move(to: point)
@@ -704,7 +715,9 @@ private enum HistoryMapImageRenderer {
             }
 
             for track in tracks where track.transportMode == .plane && !track.usesDetailedRoute {
-                for coordinate in [track.coordinates.first, track.coordinates.last].compactMap({ $0 }) {
+                for coordinate in MapCoordinateTransform.coordinatesForMap(
+                    [track.coordinates.first, track.coordinates.last].compactMap { $0 }
+                ) {
                     let point = snapshot.point(for: coordinate)
                     let radius: CGFloat = display == .fog ? 6 : 7
                     cgContext.setFillColor(
@@ -729,7 +742,7 @@ private enum HistoryMapImageRenderer {
 
             if display == .standard {
                 for place in places {
-                    let point = snapshot.point(for: place.coordinate)
+                    let point = snapshot.point(for: MapCoordinateTransform.coordinateForMap(place.coordinate))
                     let radius: CGFloat = place.visitCount > 1 ? 14 : 10
                     cgContext.setFillColor(UIColor.systemTeal.cgColor)
                     cgContext.fillEllipse(in: CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2))
@@ -740,7 +753,7 @@ private enum HistoryMapImageRenderer {
             } else if display == .heatMap {
                 let maximum = max(places.map(\.visitCount).max() ?? 1, 1)
                 for place in places {
-                    let point = snapshot.point(for: place.coordinate)
+                    let point = snapshot.point(for: MapCoordinateTransform.coordinateForMap(place.coordinate))
                     let intensity = MovesShareHeatScale.intensity(frequency: place.visitCount, maximum: maximum)
                     let radius = 20 + intensity * 55
                     let colors = [

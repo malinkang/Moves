@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 import MapKit
+import RoutePreviewKit
 import SwiftData
 #if canImport(UIKit)
 import UIKit
@@ -247,17 +248,25 @@ struct RenderedRoute: Identifiable {
     }
 
     var coordinateSegments: [[CLLocationCoordinate2D]] {
-        RouteCoordinateOps.mapPolylineSegments(coordinates)
+        RouteCoordinateOps.mapPolylineSegments(mapCoordinates)
+    }
+
+    /// Coordinates in the datum expected by MapKit and other map renderers.
+    /// The stored route remains WGS-84 so distance calculations, exports, and
+    /// editing continue to use the original location data.
+    var mapCoordinates: [CLLocationCoordinate2D] {
+        MapCoordinateTransform.coordinatesForMap(coordinates)
     }
 
     /// Plane connectors are presentation-only geometry. They are intentionally
     /// kept separate from recorded coordinates and never written to samples.
     var inferredCoordinateSegments: [[CLLocationCoordinate2D]] {
-        guard transportMode == .plane,
-              let start = coordinates.first,
-              let end = coordinates.last else { return [] }
+        guard transportMode == .plane else { return [] }
+        let mapCoordinates = self.mapCoordinates
+        guard let start = mapCoordinates.first,
+              let end = mapCoordinates.last else { return [] }
         return FlightRenderedGeometry.build(
-            fragments: [FlightRouteFragment(coordinates: coordinates)],
+            fragments: [FlightRouteFragment(coordinates: mapCoordinates)],
             startCoordinate: start,
             endCoordinate: end
         ).inferredSegments
@@ -270,7 +279,7 @@ struct RenderedRoute: Identifiable {
               let end = coordinates.last else {
             return []
         }
-        return [start, end]
+        return MapCoordinateTransform.coordinatesForMap([start, end])
     }
 
     var tint: Color {
@@ -610,7 +619,9 @@ func routeDistance(for coordinates: [CLLocationCoordinate2D]) -> CLLocationDista
 
 enum MapRegionFactory {
     static func region(for coordinates: [CLLocationCoordinate2D]) -> MKCoordinateRegion {
-        let validCoordinates = RouteCoordinateOps.validCoordinates(coordinates)
+        let validCoordinates = MapCoordinateTransform.coordinatesForMap(
+            RouteCoordinateOps.validCoordinates(coordinates)
+        )
         guard let first = validCoordinates.first else {
             return MKCoordinateRegion(
                 center: CLLocationCoordinate2D(latitude: 37.3349, longitude: -122.0090),

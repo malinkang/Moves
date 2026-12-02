@@ -107,7 +107,7 @@ public struct RoutePreviewResult: @unchecked Sendable {
 /// The main app can ask MapKit for tiles; Quick Look can only consume the image.
 public enum RoutePreviewCache {
     public static let applicationGroupIdentifier = "group.de.holgerkrupp.Moves"
-    private static let cacheVersion = "v1"
+    private static let cacheVersion = "v2"
 
     public static func image(for data: Data, appearance: RoutePreviewAppearance = .light) -> CGImage? {
         guard let url = imageURL(for: data, appearance: appearance),
@@ -320,9 +320,10 @@ public actor RoutePreviewRenderer {
 
     public func render(_ request: RoutePreviewRequest) async throws -> RoutePreviewResult {
         try Task.checkCancellation()
-        let segments = RoutePreviewGeometry.segments(for: request.tracks, pointBudget: request.pointBudget ?? defaultBudget(for: request.canvasSize))
+        let displayTracks = request.background == .map ? tracksForMap(request.tracks) : request.tracks
+        let segments = RoutePreviewGeometry.segments(for: displayTracks, pointBudget: request.pointBudget ?? defaultBudget(for: request.canvasSize))
         guard !segments.isEmpty else { throw RoutePreviewError.noGeometry }
-        let region = RoutePreviewGeometry.fittedRegion(for: request.tracks) ?? MKCoordinateRegion(
+        let region = RoutePreviewGeometry.fittedRegion(for: displayTracks) ?? MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: 0, longitude: 0), span: MKCoordinateSpan(latitudeDelta: 1, longitudeDelta: 1)
         )
 
@@ -347,6 +348,29 @@ public actor RoutePreviewRenderer {
     }
 
     private func defaultBudget(for size: CGSize) -> Int { max(250, min(8_000, Int(size.width * size.height / 16))) }
+
+    private func tracksForMap(_ tracks: [RouteTrack]) -> [RouteTrack] {
+        tracks.map { track in
+            RouteTrack(
+                points: track.points.map { point in
+                    let coordinate = MapCoordinateTransform.coordinateForMap(
+                        CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude)
+                    )
+                    return RouteTrackPoint(
+                        latitude: coordinate.latitude,
+                        longitude: coordinate.longitude,
+                        altitude: point.altitude,
+                        hasElevation: point.hasElevation,
+                        timestamp: point.timestamp
+                    )
+                },
+                transportMode: track.transportMode,
+                hasOriginalTimestamps: track.hasOriginalTimestamps,
+                name: track.name,
+                startsAfterVisitGap: track.startsAfterVisitGap
+            )
+        }
+    }
 
     @MainActor
     private func mapSnapshot(region: MKCoordinateRegion, size: CGSize, appearance: RoutePreviewAppearance) async throws -> SnapshotBox {

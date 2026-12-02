@@ -1,6 +1,7 @@
 import CoreLocation
 import Foundation
 import MapKit
+import RoutePreviewKit
 import SwiftData
 import SwiftUI
 #if canImport(UIKit)
@@ -1418,8 +1419,7 @@ private enum MovesShareMapRenderer {
         size: CGSize,
         mapStyle: MovesShareMapStyle
     ) async -> UIImage? {
-        let coordinates = day.tracks.flatMap { boundsCoordinates(for: $0) }
-            + day.placeCoordinates
+        let coordinates = day.tracks.flatMap { boundsCoordinates(for: $0) } + day.placeCoordinates
         guard !coordinates.isEmpty else { return nil }
 
         var region = MapRegionFactory.region(for: coordinates)
@@ -1505,12 +1505,13 @@ private enum MovesShareMapRenderer {
             .sorted(by: { $0.usageCount < $1.usageCount })
             .compactMap { track -> HeatPath? in
                 guard track.coordinates.count > 1 else { return nil }
+                let coordinates = MapCoordinateTransform.coordinatesForMap(track.coordinates)
                 let path = CGMutablePath()
-                for (index, coordinate) in track.coordinates.enumerated() {
+                for (index, coordinate) in coordinates.enumerated() {
                     let point = snapshot.point(for: coordinate)
                     if index == 0
                         || RouteCoordinateOps.crossesAntimeridian(
-                            from: track.coordinates[index - 1],
+                            from: coordinates[index - 1],
                             to: coordinate
                         ) {
                         path.move(to: point)
@@ -1532,7 +1533,7 @@ private enum MovesShareMapRenderer {
         let points = places
             .sorted(by: { $0.visitCount < $1.visitCount })
             .compactMap { place -> HeatPoint? in
-                let point = snapshot.point(for: place.coordinate)
+                let point = snapshot.point(for: MapCoordinateTransform.coordinateForMap(place.coordinate))
                 guard canvas.insetBy(dx: -80, dy: -80).contains(point) else { return nil }
                 return HeatPoint(
                     point: point,
@@ -1628,12 +1629,13 @@ private enum MovesShareMapRenderer {
         context.setLineJoin(.round)
 
         for track in tracks where track.coordinates.count > 1 {
+            let coordinates = MapCoordinateTransform.coordinatesForMap(track.coordinates)
             let path = CGMutablePath()
-            for (index, coordinate) in track.coordinates.enumerated() {
+            for (index, coordinate) in coordinates.enumerated() {
                 let point = snapshot.point(for: coordinate)
                 if index == 0
                     || RouteCoordinateOps.crossesAntimeridian(
-                        from: track.coordinates[index - 1],
+                        from: coordinates[index - 1],
                         to: coordinate
                     ) {
                     path.move(to: point)
@@ -1664,12 +1666,13 @@ private enum MovesShareMapRenderer {
         context.setLineJoin(.round)
 
         for track in tracks where track.coordinates.count > 1 {
+            let coordinates = MapCoordinateTransform.coordinatesForMap(track.coordinates)
             let path = CGMutablePath()
-            for (index, coordinate) in track.coordinates.enumerated() {
+            for (index, coordinate) in coordinates.enumerated() {
                 let point = snapshot.point(for: coordinate)
                 if index == 0
                     || RouteCoordinateOps.crossesAntimeridian(
-                        from: track.coordinates[index - 1],
+                        from: coordinates[index - 1],
                         to: coordinate
                     ) {
                     path.move(to: point)
@@ -1699,7 +1702,7 @@ private enum MovesShareMapRenderer {
     ) {
         let canvas = CGRect(origin: .zero, size: canvasSize)
 
-        for coordinate in coordinates {
+        for coordinate in MapCoordinateTransform.coordinatesForMap(coordinates) {
             let point = snapshot.point(for: coordinate)
             guard canvas.insetBy(dx: -8, dy: -8).contains(point) else { continue }
             context.setFillColor(UIColor.white.withAlphaComponent(0.96).cgColor)
@@ -1720,7 +1723,7 @@ private enum MovesShareMapRenderer {
         let markerRadius: CGFloat = showsLabels ? 13 : 9
 
         for (index, place) in places.reversed().enumerated() {
-            let point = snapshot.point(for: place.coordinate)
+            let point = snapshot.point(for: MapCoordinateTransform.coordinateForMap(place.coordinate))
             guard canvas.insetBy(dx: -markerRadius, dy: -markerRadius).contains(point) else { continue }
 
             context.setFillColor(UIColor.white.withAlphaComponent(0.96).cgColor)

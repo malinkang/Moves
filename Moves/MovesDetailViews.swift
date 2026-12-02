@@ -8,6 +8,7 @@
 import CoreTransferable
 import Foundation
 import MapKit
+import RoutePreviewKit
 import SwiftData
 import SwiftUI
 #if canImport(UIKit)
@@ -35,12 +36,7 @@ struct PlaceMapDetailView: View {
         self.place = place
         _draftLabel = State(initialValue: place.userLabel ?? place.autoLabel ?? "")
         _draftComment = State(initialValue: place.comment ?? "")
-        _camera = State(initialValue: .region(
-            MKCoordinateRegion(
-                center: place.coordinate,
-                span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
-            )
-        ))
+        _camera = State(initialValue: .region(MapRegionFactory.region(for: [place.coordinate])))
     }
 
     var body: some View {
@@ -120,14 +116,15 @@ struct PlaceMapDetailView: View {
     }
 
     private var placeMap: some View {
-        GeometryReader { proxy in
+        let mapCoordinate = MapCoordinateTransform.coordinateForMap(place.coordinate)
+        return GeometryReader { proxy in
             if proxy.size.width > 1, proxy.size.height > 1 {
                 Map(position: $camera) {
                     if showsBigMarkers {
-                        Marker(place.displayTitle, coordinate: place.coordinate)
+                        Marker(place.displayTitle, coordinate: mapCoordinate)
                             .tint(MovesPalette.place)
                     } else {
-                        Annotation(place.displayTitle, coordinate: place.coordinate, anchor: .center) {
+                        Annotation(place.displayTitle, coordinate: mapCoordinate, anchor: .center) {
                             MapLocationDot(tint: MovesPalette.place)
                         }
                     }
@@ -593,11 +590,12 @@ struct MoveMapDetailView: View {
                 MapReader { proxy in
                     Map(position: $camera, interactionModes: mapInteractionModes) {
                         if let start = segment.startPlace?.coordinate {
+                            let mapStart = MapCoordinateTransform.coordinateForMap(start)
                             if showsBigMarkers {
-                                Marker("Start", coordinate: start)
+                                Marker("Start", coordinate: mapStart)
                                     .tint(MovesPalette.place)
                             } else {
-                                Annotation("Start", coordinate: start, anchor: .center) {
+                                Annotation("Start", coordinate: mapStart, anchor: .center) {
                                     MapLocationDot(tint: MovesPalette.place)
                                 }
                             }
@@ -607,7 +605,7 @@ struct MoveMapDetailView: View {
                             ForEach(osLocationFixes, id: \.dedupeKey) { sample in
                                 Annotation(
                                     "\(sample.source.displayName), \(sample.timestamp.formatted(date: .abbreviated, time: .standard)), ±\(Int(max(sample.horizontalAccuracy, 0).rounded())) m",
-                                    coordinate: sample.coordinate,
+                                    coordinate: MapCoordinateTransform.coordinateForMap(sample.coordinate),
                                     anchor: .center
                                 ) {
                                     Circle()
@@ -639,11 +637,12 @@ struct MoveMapDetailView: View {
                         }
 
                         if let end = segment.endPlace?.coordinate {
+                            let mapEnd = MapCoordinateTransform.coordinateForMap(end)
                             if showsBigMarkers {
-                                Marker("End", coordinate: end)
+                                Marker("End", coordinate: mapEnd)
                                     .tint(.red)
                             } else {
-                                Annotation("End", coordinate: end, anchor: .center) {
+                                Annotation("End", coordinate: mapEnd, anchor: .center) {
                                     MapLocationDot(tint: .red)
                                 }
                             }
@@ -651,7 +650,11 @@ struct MoveMapDetailView: View {
 
                         if isEditingManualRoute {
                             ForEach(observedRouteAnchors, id: \.dedupeKey) { sample in
-                                Annotation("Recorded GPS anchor", coordinate: sample.coordinate, anchor: .center) {
+                                Annotation(
+                                    "Recorded GPS anchor",
+                                    coordinate: MapCoordinateTransform.coordinateForMap(sample.coordinate),
+                                    anchor: .center
+                                ) {
                                     Circle()
                                         .fill(MovesPalette.routeTracking)
                                         .frame(width: 9, height: 9)
@@ -660,7 +663,11 @@ struct MoveMapDetailView: View {
                                 }
                             }
                             ForEach(Array(manualRouteWaypointCoordinates.enumerated()), id: \.offset) { index, coordinate in
-                                Annotation("Waypoint", coordinate: coordinate, anchor: .center) {
+                                Annotation(
+                                    "Waypoint",
+                                    coordinate: MapCoordinateTransform.coordinateForMap(coordinate),
+                                    anchor: .center
+                                ) {
                                     ManualRouteWaypointMarker(isActive: index == activeManualRouteWaypointIndex)
                                 }
                             }
@@ -668,7 +675,11 @@ struct MoveMapDetailView: View {
                         }
 
                         if let proposedSplit {
-                            Annotation("Split point", coordinate: proposedSplit.coordinate, anchor: .center) {
+                            Annotation(
+                                "Split point",
+                                coordinate: MapCoordinateTransform.coordinateForMap(proposedSplit.coordinate),
+                                anchor: .center
+                            ) {
                                 SplitRoutePointMarker()
                             }
                         }
@@ -1010,11 +1021,12 @@ struct MoveMapDetailView: View {
         proxy: MapProxy
     ) -> (segmentIndex: Int, fraction: Double, distance: CGFloat)? {
         guard routeCoordinates.count > 1 else { return nil }
+        let mapCoordinates = MapCoordinateTransform.coordinatesForMap(routeCoordinates)
         var nearest: (segmentIndex: Int, fraction: Double, distance: CGFloat)?
 
-        for index in 0..<(routeCoordinates.count - 1) {
-            guard let start = proxy.convert(routeCoordinates[index], to: .local),
-                  let end = proxy.convert(routeCoordinates[index + 1], to: .local) else {
+        for index in 0..<(mapCoordinates.count - 1) {
+            guard let start = proxy.convert(mapCoordinates[index], to: .local),
+                  let end = proxy.convert(mapCoordinates[index + 1], to: .local) else {
                 continue
             }
             let deltaX = end.x - start.x
@@ -1255,11 +1267,11 @@ struct MoveMapDetailView: View {
             manualRouteDrag = ManualRouteDragState(closestRouteIndex: nearest.index)
         }
 
-        guard let draggedCoordinate = proxy.convert(point, from: .local),
+        guard let mapCoordinate = proxy.convert(point, from: .local),
               let drag = manualRouteDrag else {
             return
         }
-
+        let draggedCoordinate = MapCoordinateTransform.coordinateFromMap(mapCoordinate)
         let anchors = ManualRouteGeometry.editAnchors(
             currentRoute: routeBeforeManualDrag,
             draggedCoordinate: draggedCoordinate,
@@ -1283,7 +1295,7 @@ struct MoveMapDetailView: View {
 
     private func finishManualRouteDrag(at point: CGPoint, proxy: MapProxy) {
         guard let drag = manualRouteDrag,
-              let draggedCoordinate = proxy.convert(point, from: .local) else {
+              let mapCoordinate = proxy.convert(point, from: .local) else {
             if !routeBeforeManualDrag.isEmpty {
                 routeCoordinates = routeBeforeManualDrag
             }
@@ -1295,6 +1307,7 @@ struct MoveMapDetailView: View {
             liveManualRouteMatchTask = nil
             return
         }
+        let draggedCoordinate = MapCoordinateTransform.coordinateFromMap(mapCoordinate)
 
         let baseRoute = routeBeforeManualDrag
         manualRouteDrag = nil
@@ -1395,7 +1408,10 @@ struct MoveMapDetailView: View {
         var nearest: (index: Int, distance: CGFloat)?
 
         for (index, coordinate) in routeCoordinates.enumerated() {
-            guard let routePoint = proxy.convert(coordinate, to: .local) else { continue }
+            guard let routePoint = proxy.convert(
+                MapCoordinateTransform.coordinateForMap(coordinate),
+                to: .local
+            ) else { continue }
             let distance = hypot(routePoint.x - point.x, routePoint.y - point.y)
             if nearest == nil || distance < nearest!.distance {
                 nearest = (index, distance)

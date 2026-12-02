@@ -13,7 +13,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "RouteFileKit"),
-        .target(name: "RoutePreviewKit", dependencies: ["RouteFileKit"]),
+        .target(name: "RoutePreviewKit", dependencies: ["RouteFileKit"], resources: [.copy("Resources/MainlandChina.json")]),
         .testTarget(name: "RouteFileKitTests", dependencies: ["RouteFileKit", "RoutePreviewKit"])
     ]
 )

@@ -8,6 +8,7 @@
 import CoreLocation
 import Foundation
 import MapKit
+import RoutePreviewKit
 import SwiftData
 import SwiftUI
 
@@ -406,18 +407,19 @@ struct KnownLocationEditorView: View {
     }
 
     private func proximityMap(matchingVisits: [RegularPlaceVisitDTO]) -> some View {
-        Map(position: $camera) {
-            MapCircle(center: center, radius: radiusMeters)
+        let mapCenter = MapCoordinateTransform.coordinateForMap(center)
+        return Map(position: $camera) {
+            MapCircle(center: mapCenter, radius: radiusMeters)
                 .foregroundStyle(MovesPalette.place.opacity(0.15))
                 .stroke(MovesPalette.place, lineWidth: 2)
 
-            Marker(trimmedName.isEmpty ? "Regular Place" : trimmedName, coordinate: center)
+            Marker(trimmedName.isEmpty ? "Regular Place" : trimmedName, coordinate: mapCenter)
                 .tint(MovesPalette.place)
 
             ForEach(matchingVisits.prefix(250)) { visit in
                 Annotation(
                     visit.arrivalDate.formatted(date: .abbreviated, time: .omitted),
-                    coordinate: visit.coordinate,
+                    coordinate: MapCoordinateTransform.coordinateForMap(visit.coordinate),
                     anchor: .center
                 ) {
                     Circle()
@@ -430,7 +432,8 @@ struct KnownLocationEditorView: View {
             }
         }
         .onMapCameraChange(frequency: .onEnd) { context in
-            let candidate = context.region.center
+            guard camera.positionedByUser else { return }
+            let candidate = MapCoordinateTransform.coordinateFromMap(context.region.center)
             guard CLLocationCoordinate2DIsValid(candidate) else { return }
             centerLatitude = candidate.latitude
             centerLongitude = candidate.longitude
@@ -590,7 +593,7 @@ struct KnownLocationEditorView: View {
         let latitudeDelta = max(radiusMeters * 3.2 / 111_000, 0.003)
         let longitudeScale = max(cos(center.latitude * .pi / 180), 0.2)
         return MKCoordinateRegion(
-            center: center,
+            center: MapCoordinateTransform.coordinateForMap(center),
             span: MKCoordinateSpan(
                 latitudeDelta: latitudeDelta,
                 longitudeDelta: latitudeDelta / longitudeScale
